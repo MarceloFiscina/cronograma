@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cronograma Pro — Gestão de Projetos & Gantt</title>
+
+  <!-- Bibliotecas CDN para Exportação Client-Side (Compatível com GitHub Pages) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #005493;
+      --primary-dark: #003d6b;
+      --bg-app: #f1f5f9;
+      --border: #cbd5e1;
+      --dark-bar: #333333;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column;
+      background: var(--bg-app); color: var(--text-main); overflow: hidden;
+    }
+
+    /* PORTÃO DE ACESSO */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #003d6b 0%, #005493 55%, #0f172a 100%);
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-card {
+      width: min(410px, 100%); padding: 30px; background: #fff; border-radius: 16px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.28); text-align: center;
+    }
+    .auth-icon { font-size: 38px; margin-bottom: 8px; }
+    .auth-title { margin: 0; color: var(--primary); font-size: 22px; }
+    .auth-subtitle { margin: 8px 0 20px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+    .auth-card label { text-align: left; }
+    .auth-error { min-height: 18px; margin-top: 10px; color: #b91c1c; font-size: 12px; font-weight: 600; }
+    .auth-card.shake { animation: auth-shake .28s linear; }
+    @keyframes auth-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    /* BARRA SUPERIOR */
+    .topbar {
+      min-height: 58px; background: #ffffff; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 16px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex-wrap: wrap;
+      z-index: 30;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 15.5px; color: var(--primary); letter-spacing: -0.2px;
+    }
+    .status-pill {
+      font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; display: none;
+    }
+    .status-work { display: inline-block; background: #e0f2fe; color: #0369a1; }
+    .status-ok { display: inline-block; background: #dcfce7; color: #166534; }
+
+    /* SELETOR DE PROJETOS */
+    .project-switcher {
+      display: flex; align-items: center; gap: 6px; background: #f8fafc;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0;
+    }
+    .project-switcher select {
+      min-width: 190px; max-width: 270px; font-weight: 600; color: #0f172a;
+      border: 1px solid var(--border); padding: 6px 8px; border-radius: 5px; background: #fff;
+    }
+
+    /* SELETOR DE MODO DE VISUALIZAÇÃO */
+    .view-modes {
+      display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 8px;
+      border: 1px solid #e2e8f0; gap: 2px;
+    }
+    .view-btn {
+      border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s;
+    }
+    .view-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* BOTÕES E MENU DROPDOWN DE EXPORTAÇÃO */
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      padding: 7px 11px; border: none; border-radius: 6px; font-weight: 600;
+      font-size: 12px; cursor: pointer; transition: filter 0.15s, background 0.15s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.94); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; justify-content: center; padding: 9px; margin-top: 10px; }
+    .btn-new-proj { background: #0284c7; color: #fff; }
+    .btn-del-proj { background: #fee2e2; color: #b91c1c; padding: 7px 9px; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-export-menu { background: #1e293b; color: #fff; }
+    .btn-outline { background: #ffffff; color: #334155; border: 1px solid var(--border); }
+    .btn-toggle-on { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); background: #ffffff;
+      border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 25px rgba(15,23,42,0.14);
+      min-width: 255px; padding: 6px; display: none; z-index: 90;
+    }
+    .dropdown-menu.open { display: block; }
+    .drop-section {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; color: #94a3b8;
+      padding: 6px 10px 3px; letter-spacing: 0.5px;
+    }
+    .drop-item {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .drop-item:hover { background: #f1f5f9; color: var(--primary); }
+    .drop-divider { height: 1px; background: #e2e8f0; margin: 5px 0; }
+
+    /* LAYOUT DIVIDIDO */
+    .workspace { flex: 1; display: flex; overflow: hidden; }
+
+    /* BARRA LATERAL ESQUERDA */
+    .sidebar {
+      width: 355px; background: #ffffff; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: margin-left 0.2s;
+    }
+    .sidebar.collapsed { margin-left: -355px; }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: #f8fafc; }
+    .tab-btn {
+      flex: 1; padding: 11px 6px; border: none; background: transparent;
+      font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #ffffff; }
+    .tab-content { flex: 1; overflow-y: auto; padding: 14px; display: none; }
+    .tab-content.active { display: block; }
+
+    label { display: block; font-weight: 600; font-size: 11px; color: #475569; margin: 9px 0 3px; }
+    input, select {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border);
+      border-radius: 5px; font-size: 12.5px; background: #fff; color: #0f172a;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+    .insert-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 7px 9px; border-radius: 6px; font-size: 11.5px; margin-bottom: 8px; display: none;
+    }
+
+    /* LISTA LATERAL DE ATIVIDADES */
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; gap: 6px;
+    }
+    .task-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .task-info { flex: 1; min-width: 0; cursor: pointer; }
+    .task-title { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .icon-btn {
+      border: none; border-radius: 4px; padding: 4px 6px; font-size: 11px;
+      cursor: pointer; font-weight: 700; line-height: 1;
+    }
+    .icon-btn:disabled { opacity: 0.25; cursor: default; }
+    .move-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .ins-btn { background: #dcfce7; color: #15803d; }
+    .edit-btn { background: #dbeafe; color: #1d4ed8; }
+    .del-btn { background: #fee2e2; color: #b91c1c; }
+
+    /* ÁREA PRINCIPAL DO CRONOGRAMA */
+    .gantt-viewport { flex: 1; overflow: auto; padding: 20px; position: relative; }
+    .sheet-paper {
+      background: #ffffff; padding: 24px 28px; border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: inline-block; min-width: 100%;
+    }
+
+    /* CABEÇALHO EXECUTIVO */
+    .exec-header { margin-bottom: 16px; max-width: 1040px; }
+    .exec-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .exec-title {
+      font-size: 23px; font-weight: 800; color: var(--primary);
+      border-bottom: 2px solid var(--primary); padding-bottom: 4px; margin-bottom: 12px;
+      display: inline-block; min-width: 400px;
+    }
+    .arrow-legend {
+      display: inline-flex; align-items: center; gap: 12px; font-size: 11px; color: #475569;
+      background: #f8fafc; padding: 4px 10px; border-radius: 99px; border: 1px solid #e2e8f0;
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; font-size: 12px; }
+    .meta-row { display: flex; border-bottom: 1px solid #e5e7eb; padding: 4px 0; }
+    .meta-label { width: 155px; font-weight: 700; color: #555555; flex-shrink: 0; }
+    .meta-val { color: #222222; font-weight: 500; }
+
+    /* TABELA GANTT + OVERLAY SVG MS PROJECT */
+    .gantt-canvas-wrap { position: relative; display: inline-block; }
+    .arrows-svg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 6; overflow: visible;
+    }
+    .dep-arrow.arrow-dim { opacity: 0.15; }
+    .dep-arrow.arrow-in .arrow-line { stroke: #ea580c !important; stroke-width: 2.4 !important; }
+    .dep-arrow.arrow-in .arrow-head { fill: #ea580c !important; }
+    .dep-arrow.arrow-out .arrow-line { stroke: #16a34a !important; stroke-width: 2.4 !important; }
+    .dep-arrow.arrow-out .arrow-head { fill: #16a34a !important; }
+
+    table.gantt-table { border-collapse: collapse; font-size: 11.5px; user-select: none; position: relative; z-index: 1; }
+    table.gantt-table th, table.gantt-table td { padding: 0; }
+    .th-dark {
+      background: var(--dark-bar); color: #ffffff; font-weight: 700;
+      text-align: center; height: 26px; font-size: 11px; border-right: 1px solid #4b5563;
+    }
+    .th-semana-label {
+      background: #eeeeee; color: #333333; font-weight: 700; text-align: right;
+      vertical-align: bottom; padding: 6px 14px !important; font-size: 11px;
+      border-bottom: 1px solid #d1d5db;
+    }
+    .th-mes-par { background: #eeeeee; color: #333333; font-weight: 700; text-align: center; height: 22px; font-size: 10.5px; }
+    .th-mes-impar { background: #d9d9d9; color: #333333; font-weight: 700; text-align: center; height: 22px; font-size: 10.5px; }
+    .th-week {
+      background: #eeeeee; color: #444444; font-weight: 600; text-align: center;
+      width: 26px; min-width: 26px; height: 22px; font-size: 10px;
+      border-right: 1px solid #e2e8f0; border-bottom: 1px solid #d1d5db;
+    }
+
+    .td-fase-num {
+      width: 44px; min-width: 44px; color: #ffffff; font-weight: 700;
+      font-size: 15px; text-align: center; vertical-align: middle;
+    }
+    .td-fase-nome {
+      width: 190px; min-width: 190px; background: #f7f7f7; font-weight: 700;
+      font-size: 12.5px; padding: 8px 12px !important; vertical-align: middle; line-height: 1.3;
+    }
+    .td-detalhe {
+      width: 345px; min-width: 345px; background: #f7f7f7;
+      padding: 4px 8px !important; height: 30px; vertical-align: middle;
+      border-bottom: 1px solid #efefef;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    tr.gantt-row:hover .td-detalhe { background: #eef2ff; }
+    tr.gantt-row:hover .td-cell { background: #fafcff; }
+    .td-detalhe.editing-row { background: #dbeafe !important; font-weight: 700; }
+    .detalhe-texto { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .row-quick-tools { display: none; align-items: center; gap: 3px; flex-shrink: 0; }
+    .td-detalhe:hover .row-quick-tools { display: inline-flex; }
+    .pred-badge {
+      font-size: 9.5px; background: rgba(0,0,0,0.07); color: #334155;
+      padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
+    }
+
+    .td-cell {
+      width: 26px; min-width: 26px; height: 30px; position: relative;
+      border-right: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; background: #ffffff;
+    }
+    .bar-seg {
+      height: 18px; margin-top: 6px; margin-right: -1px;
+      position: relative; z-index: 2; box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+    }
+    .bar-seg.bar-start { border-top-left-radius: 3px; border-bottom-left-radius: 3px; margin-left: 1px; }
+    .bar-seg.bar-end { border-top-right-radius: 3px; border-bottom-right-radius: 3px; margin-right: 1px; }
+
+    .milestone-diamond {
+      width: 12px; height: 12px; margin: 9px auto 0;
+      transform: rotate(45deg); position: relative; z-index: 3;
+      border: 1.5px solid #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .td-fim-projeto {
+      width: 34px; min-width: 34px; background: var(--dark-bar) !important;
+      color: #ffffff; font-weight: 700; font-size: 11px; text-align: center;
+      vertical-align: middle; line-height: 1.35; padding: 8px 4px !important;
+      position: relative; z-index: 4;
+    }
+
+    /* MODO 2: TABELA EAP / WBS ANALÍTICA */
+    .eap-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px;
+    }
+    .eap-table th {
+      background: #1e293b; color: #ffffff; text-align: left; padding: 10px 12px;
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .eap-table td {
+      padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle;
+    }
+    .eap-table tr:hover td { background: #f8fafc; }
+    .fase-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 99px; color: #fff;
+      font-weight: 700; font-size: 11px;
+    }
+    .crit-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 4px;
+      font-size: 10.5px; font-weight: 700;
+    }
+
+    /* MODO 3: QUADRO KANBAN POR FASES */
+    .kanban-board {
+      display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; padding-bottom: 10px; margin-top: 10px;
+    }
+    .kanban-col {
+      min-width: 270px; max-width: 290px; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+    }
+    .kanban-col-header {
+      padding: 10px 12px; color: #ffffff; font-weight: 700; font-size: 12.5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .kanban-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .kanban-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px;
+      padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .kanban-card:hover { transform: translateY(-1px); border-color: #94a3b8; }
+    .kanban-card-title { font-weight: 600; font-size: 12.5px; color: #0f172a; margin-bottom: 6px; }
+    .kanban-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; }
+
+    /* RESUMO KPI CARDS */
+    .kpi-strip {
+      display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .kpi-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 8px 14px; min-width: 140px;
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi-value { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+
+    /* MODAL NOVO PROJETO */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.48);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; width: 420px; max-width: 92vw; border-radius: 10px;
+      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0 0 12px; }
+
+    @media (max-width: 1050px) {
+      .topbar { align-items: flex-start; }
+      .project-switcher, .view-modes, .top-actions { flex-wrap: wrap; }
+      .project-switcher select { min-width: 145px; }
+      .exec-title { min-width: min(400px, 100%); }
+    }
+    @media (max-width: 700px) {
+      body { overflow: auto; }
+      .topbar { position: sticky; top: 0; }
+      .workspace { min-height: calc(100vh - 120px); overflow: visible; }
+      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 80; box-shadow: 8px 0 24px rgba(15,23,42,.16); }
+      .sidebar.collapsed { margin-left: -355px; }
+      .gantt-viewport { padding: 10px; min-width: 0; }
+      .sheet-paper { padding: 14px; }
+      .meta-grid { grid-template-columns: 1fr; gap: 4px; }
+      .exec-title { font-size: 19px; min-width: 0; }
+      .auth-card { padding: 24px 20px; }
+    }
+
+    /* ESTILO DE IMPRESSÃO / PDF VETORIAL */
+    @media print {
+      @page { size: A4 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { height: auto; overflow: visible; background: #ffffff; }
+      .topbar, .sidebar, .modal-backdrop, .row-quick-tools, .no-print { display: none !important; }
+      .workspace, .gantt-viewport { overflow: visible !important; padding: 0 !important; display: block !important; }
+      .sheet-paper { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- A senha impede o uso casual da interface, mas não substitui autenticação de servidor. -->
+  <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+    <div class="auth-card" id="authCard">
+      <div class="auth-icon" aria-hidden="true">🔐</div>
+      <h1 class="auth-title" id="authTitle">Cronograma Pro</h1>
+      <p class="auth-subtitle">Digite a senha para abrir o cronograma deste dispositivo.</p>
+      <form id="authForm" autocomplete="off">
+        <label for="authPassword">Senha de acesso</label>
+        <input id="authPassword" type="password" placeholder="Digite sua senha" autocomplete="current-password" required autofocus>
+        <button class="btn btn-primary" type="submit">Entrar no cronograma</button>
+        <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn btn-outline" style="padding:5px 8px;" onclick="alternarSidebar()" title="Mostrar/Ocultar painel lateral">☰</button>
+      <span>📊 Cronograma Pro</span>
+      <span id="statusBadge" class="status-pill"></span>
+    </div>
+
+    <!-- GERENCIADOR MULTI-PROJETOS -->
+    <div class="project-switcher">
+      <span style="font-size:12px; font-weight:700; color:#475569;">📁 Projeto:</span>
+      <select id="seletorProjeto" onchange="trocarProjeto(this.value)"></select>
+      <button class="btn btn-new-proj" onclick="abrirModalNovoProjeto()">➕ Novo</button>
+      <button class="btn btn-del-proj" onclick="excluirProjetoAtual()" title="Excluir projeto atual">🗑️</button>
+    </div>
+
+    <!-- FORMAS DE VISUALIZAÇÃO -->
+    <div class="view-modes">
+      <button class="view-btn active" id="viewBtnGantt" onclick="mudarVisualizacao('gantt')">📊 Gantt + Setas</button>
+      <button class="view-btn" id="viewBtnEap" onclick="mudarVisualizacao('eap')">📑 Tabela EAP</button>
+      <button class="view-btn" id="viewBtnKanban" onclick="mudarVisualizacao('kanban')">📌 Kanban Fases</button>
+    </div>
+
+    <!-- EXPORTAÇÃO E DOWNLOADS -->
+    <div class="top-actions">
+      <button class="btn btn-outline" onclick="bloquearAplicacao()" title="Bloquear novamente o cronograma">🔒 Bloquear</button>
+      <button id="btnToggleSetas" class="btn btn-toggle-on" onclick="alternarSetas()" title="Exibir ou ocultar setas do MS Project">🔀 Setas: ON</button>
+      <button class="btn btn-excel" onclick="exportarExcel(false)" title="Baixar planilha Excel formatada com cores e fases">📊 Excel (.xlsx)</button>
+      <button class="btn btn-pdf" onclick="exportarPDFDireto()" title="Baixar arquivo PDF em Paisagem">📄 PDF</button>
+
+      <div class="dropdown">
+        <button class="btn btn-export-menu" onclick="toggleMenuExport(event)">⬇️ Mais Formatos ▾</button>
+        <div class="dropdown-menu" id="menuExportacao">
+          <div class="drop-section">Planilhas & Dados</div>
+          <button class="drop-item" onclick="exportarExcel(false)">📊 Excel — Projeto Atual (.xlsx)</button>
+          <button class="drop-item" onclick="exportarExcel(true)">📚 Excel — Todos os Projetos (.xlsx)</button>
+          <button class="drop-item" onclick="exportarCSV()">📑 Planilha Dados EAP (.csv)</button>
+
+          <div class="drop-divider"></div>
+          <div class="drop-section">Documentos & Apresentação</div>
+          <button class="drop-item" onclick="exportarPDFDireto()">📄 Download PDF Paisagem (.pdf)</button>
+          <button class="drop-item" onclick="imprimirVetorial()">🖨️ Imprimir / PDF Vetorial Nítido</button>
+          <button class="drop-item" onclick="exportarPNG()">🖼️ Imagem Alta Resolução (.png)</button>
+
+          <div class="drop-divider"></div>
+          <div class="drop-section">Portabilidade / GitHub Backup</div>
+          <button class="drop-item" onclick="exportarJSON()">💾 Salvar Backup Completo (.json)</button>
+          <button class="drop-item" onclick="acionarImportacaoJSON()">📂 Carregar Arquivo Backup (.json)</button>
+        </div>
+      </div>
+      <input type="file" id="inputImportJSON" accept=".json" style="display:none" onchange="importarJSON(event)">
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="workspace">
+
+    <!-- PAINEL LATERAL ESQUERDO -->
+    <aside class="sidebar" id="painelLateral">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnForm" onclick="abrirAba('Form')">➕ Atividade</button>
+        <button class="tab-btn" id="tabBtnLista" onclick="abrirAba('Lista')">📋 Ordem / Lista</button>
+        <button class="tab-btn" id="tabBtnConfig" onclick="abrirAba('Config')">⚙️ Cabeçalho</button>
+      </div>
+
+      <!-- ABA 1: CADASTRO / EDIÇÃO E POSICIONAMENTO -->
+      <div class="tab-content active" id="tabForm">
+        <div style="font-weight:700; color:#005493; margin-bottom:6px;" id="formTitulo">Nova Atividade</div>
+        <div id="bannerInsercao" class="insert-banner"></div>
+        <input type="hidden" id="idEdicao" value="">
+
+        <div class="row">
+          <div style="flex: 0 0 88px;">
+            <label>Nº da Fase</label>
+            <select id="faseNum" onchange="aoMudarFaseFormulario()">
+              <option value="1">Fase 1</option>
+              <option value="2">Fase 2</option>
+              <option value="3">Fase 3</option>
+              <option value="4">Fase 4</option>
+              <option value="5">Fase 5</option>
+            </select>
+          </div>
+          <div>
+            <label>Nome da Fase</label>
+            <input type="text" id="faseNome" placeholder="Ex: Execução do projeto">
+          </div>
+        </div>
+
+        <label>Posição na Lista (Cascateamento Automático)</label>
+        <select id="posicaoAlvo"></select>
+        <div class="hint">Inserir entre tarefas renumera os IDs seguintes e atualiza todas as predecessoras sem perder rastreabilidade.</div>
+
+        <label>Descrição da Atividade / Detalhe</label>
+        <input type="text" id="nome" placeholder="Ex: Montagem dos painéis">
+
+        <div class="row">
+          <div>
+            <label>Início (Semana)</label>
+            <input type="number" id="inicioManual" value="1" min="1">
+          </div>
+          <div>
+            <label>Duração (0 = Marco ◆)</label>
+            <input type="number" id="duracao" value="4" min="0">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Predecessoras (IDs)</label>
+            <input type="text" id="predecessorasStr" placeholder="Ex: 1, 3, 5">
+          </div>
+          <div>
+            <label>Deslocamento (Sem.)</label>
+            <input type="number" id="deslocamento" value="0">
+          </div>
+        </div>
+        <div class="hint">Suporta múltiplas predecessoras separadas por vírgula (ex.: <b>1, 4, 5</b>) e deslocamento negativo para paralelismo.</div>
+
+        <button class="btn btn-primary" id="btnSalvarAtiv" onclick="salvarAtividade()">Salvar Atividade</button>
+        <button class="btn btn-outline" id="btnCancelarEdicao" style="display:none; width:100%; justify-content:center; margin-top:6px;" onclick="limparFormulario()">Cancelar</button>
+        <button class="btn" id="btnExcluirDireto" style="display:none; width:100%; justify-content:center; margin-top:6px; background:#fee2e2; color:#b91c1c;" onclick="excluirEmEdicao()">Excluir Esta Atividade</button>
+      </div>
+
+      <!-- ABA 2: LISTA COM MOVIMENTAÇÃO ▲ ▼ e INSERÇÃO + -->
+      <div class="tab-content" id="tabLista">
+        <div class="hint" style="margin-bottom:8px;">Use <b>▲ / ▼</b> para reordenar ou <b>+</b> para inserir uma atividade esquecida exatamente abaixo de outra:</div>
+        <div id="listaAtividades"></div>
+      </div>
+
+      <!-- ABA 3: CONFIGURAÇÕES DO PROJETO ATIVO -->
+      <div class="tab-content" id="tabConfig">
+        <label>Título do Projeto</label>
+        <input type="text" id="cfgTitulo">
+
+        <label>Gerente do Projeto</label>
+        <input type="text" id="cfgGerente">
+
+        <label>Nome da Empresa</label>
+        <input type="text" id="cfgEmpresa">
+
+        <div class="row">
+          <div>
+            <label>Data</label>
+            <input type="text" id="cfgData">
+          </div>
+          <div>
+            <label>Mês Inicial</label>
+            <select id="cfgMesInicial">
+              <option value="1">JAN</option><option value="2">FEV</option><option value="3">MAR</option>
+              <option value="4">ABR</option><option value="5">MAI</option><option value="6">JUN</option>
+              <option value="7">JUL</option><option value="8">AGO</option><option value="9">SET</option>
+              <option value="10">OUT</option><option value="11">NOV</option><option value="12">DEZ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Total de Meses</label>
+            <input type="number" id="cfgTotalMeses" min="3" max="24" value="13">
+          </div>
+          <div>
+            <label>Sem. Fim do Projeto</label>
+            <input type="number" id="cfgSemanaFim" min="0" value="0">
+          </div>
+        </div>
+        <div class="hint">Deixe <b>0</b> em "Sem. Fim do Projeto" para posicionar a barra escura vertical automaticamente após a última tarefa.</div>
+
+        <button class="btn btn-primary" onclick="salvarConfig()">Aplicar Cabeçalho</button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE VISUALIZAÇÃO -->
+    <main class="gantt-viewport" id="viewportPrincipal">
+      <div class="sheet-paper" id="areaCronograma"></div>
+    </main>
+  </div>
+
+  <!-- MODAL PARA CRIAR NOVO PROJETO -->
+  <div class="modal-backdrop" id="modalNovoProj">
+    <div class="modal-card">
+      <h3 class="modal-title">📁 Criar Novo Projeto</h3>
+      <div class="hint" style="margin-bottom:8px;">Gerencie múltiplos cronogramas independentes no mesmo painel e exporte-os juntos ou separados.</div>
+
+      <label>Título do Novo Projeto</label>
+      <input type="text" id="novoProjTitulo" placeholder="Ex: Implantação Subestação 69kV">
+
+      <div class="row">
+        <div>
+          <label>Gerente</label>
+          <input type="text" id="novoProjGerente" placeholder="Ex: Eng. Responsável">
+        </div>
+        <div>
+          <label>Empresa</label>
+          <input type="text" id="novoProjEmpresa" placeholder="Ex: Energia S.A.">
+        </div>
+      </div>
+
+      <label>Estrutura Inicial</label>
+      <select id="novoProjModo">
+        <option value="branco">Projeto em branco (começar do zero)</option>
+        <option value="duplicar">Duplicar atividades do projeto atual</option>
+        <option value="exemplo">Carregar modelo exemplo padrão (14 atividades)</option>
+      </select>
+
+      <div class="row" style="margin-top:16px;">
+        <div><button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="fecharModalNovoProjeto()">Cancelar</button></div>
+        <div><button class="btn btn-new-proj" style="width:100%; justify-content:center;" onclick="confirmarNovoProjeto()">Criar Projeto</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * CONSTANTES VISUAIS E DADOS PADRÃO
+     * ========================================================================= */
+    /* =========================================================================
+     * CONTROLE DE ACESSO LOCAL
+     * A senha não é armazenada em texto puro; apenas seu hash é mantido.
+     * O hash evita deixar a senha em texto puro no código.
+     */
+    const AUTH_SESSION_KEY = 'cronograma_pro_authenticated_v1';
+    const AUTH_PASSWORD_HASH = 'dced817a93ae41180b8bc222ddddd850271449c4caefa91bf47049269aeddf88';
+
+    async function gerarHashTexto(texto) {
+      const dados = new TextEncoder().encode(texto);
+      const buffer = await crypto.subtle.digest('SHA-256', dados);
+      return [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function liberarAplicacao() {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('authPassword').value = '';
+      sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+    }
+
+    function bloquearAplicacao() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('authGate').classList.remove('hidden');
+      setTimeout(() => document.getElementById('authPassword').focus(), 0);
+    }
+
+    async function validarAcesso(event) {
+      event.preventDefault();
+      const campo = document.getElementById('authPassword');
+      const erro = document.getElementById('authError');
+      const card = document.getElementById('authCard');
+      const hash = await gerarHashTexto(campo.value);
+      if (hash === AUTH_PASSWORD_HASH) {
+        erro.textContent = '';
+        liberarAplicacao();
+      } else {
+        erro.textContent = 'Senha incorreta. Tente novamente.';
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        campo.select();
+      }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', validarAcesso);
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') liberarAplicacao();
+
+    const STORAGE_KEY = 'cronograma_pro_portfolio_v1';
+
+    const PALETA_FASES = {
+      1: { faseBg: '#005493', barraBg: '#0070c0', textoCor: '#005493', hexFase: '005493', hexBarra: '0070C0' },
+      2: { faseBg: '#3d707a', barraBg: '#45818e', textoCor: '#3d707a', hexFase: '3D707A', hexBarra: '45818E' },
+      3: { faseBg: '#bd5822', barraBg: '#d96b27', textoCor: '#bd5822', hexFase: 'BD5822', hexBarra: 'D96B27' },
+      4: { faseBg: '#38761d', barraBg: '#4c992a', textoCor: '#38761d', hexFase: '38761D', hexBarra: '4C992A' },
+      5: { faseBg: '#351c75', barraBg: '#5b3da8', textoCor: '#351c75', hexFase: '351C75', hexBarra: '5B3DA8' }
+    };
+
+    const MESES_NOMES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+    let db = { projIdAtivo: '', projetos: [] };
+    let modoVisualizacao = 'gantt'; // 'gantt' | 'eap' | 'kanban'
+    let mostrarSetas = true;
+
+    function obterAtividadesExemplo() {
+      return [
+        { id: '1', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Compra do Filtro Harmônica (Até 30 dias)', inicioManual: 3, duracao: 4, predecessorasStr: '', deslocamento: 0 },
+        { id: '2', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Prazo de entrega Filtro Harmônica (Até 120 dias)', inicioManual: 1, duracao: 12, predecessorasStr: '1', deslocamento: 0 },
+        { id: '3', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Compra dos Cabos blindados (Até 30 dias)', inicioManual: 3, duracao: 4, predecessorasStr: '', deslocamento: 0 },
+        { id: '4', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Prazo de entrega Cabos blindados (Até 30 dias)', inicioManual: 1, duracao: 4, predecessorasStr: '3', deslocamento: 0 },
+        { id: '5', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Finalizar ampliação da sala elétrica', inicioManual: 5, duracao: 6, predecessorasStr: '', deslocamento: 0 },
+        { id: '6', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Construção da sala anexo (abrigo para transformadores)', inicioManual: 1, duracao: 4, predecessorasStr: '4, 5', deslocamento: 0 },
+        { id: '7', faseNum: 1, faseNome: 'Versão do projeto com Inversor de Frequência', nome: 'Montagem dos painéis', inicioManual: 1, duracao: 3, predecessorasStr: '6', deslocamento: 0 },
+        { id: '8', faseNum: 2, faseNome: 'Definição e plano do projeto', nome: '- Definição de espaço e meta', inicioManual: 1, duracao: 2, predecessorasStr: '', deslocamento: 0 },
+        { id: '9', faseNum: 2, faseNome: 'Definição e plano do projeto', nome: '- Orçamento e programação da divisão de trabalho', inicioManual: 1, duracao: 3, predecessorasStr: '8', deslocamento: 0 },
+        { id: '10', faseNum: 2, faseNome: 'Definição e plano do projeto', nome: '- Plano de comunicação e gerenciamento de riscos', inicioManual: 1, duracao: 2, predecessorasStr: '9', deslocamento: 0 },
+        { id: '11', faseNum: 3, faseNome: 'Lançamento e execução do projeto', nome: '- Status, controle e KPIs', inicioManual: 1, duracao: 6, predecessorasStr: '7, 10', deslocamento: 0 },
+        { id: '12', faseNum: 3, faseNome: 'Lançamento e execução do projeto', nome: '- Qualidade e previsões', inicioManual: 1, duracao: 4, predecessorasStr: '11', deslocamento: -2 },
+        { id: '13', faseNum: 4, faseNome: 'Controle e desempenho do projeto', nome: '- Resultados de qualidade e controle de custo', inicioManual: 1, duracao: 3, predecessorasStr: '12', deslocamento: 0 },
+        { id: '14', faseNum: 4, faseNome: 'Controle e desempenho do projeto', nome: '- Avaliação de desempenho final', inicioManual: 1, duracao: 2, predecessorasStr: '13', deslocamento: 0 }
+      ];
+    }
+
+    function dataHojeFormatada() {
+      const d = new Date();
+      const dia = String(d.getDate()).padStart(2, '0');
+      const mes = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dia}/${mes}/${d.getFullYear()}`;
+    }
+
+    /* =========================================================================
+     * PERSISTÊNCIA LOCAL (LOCALSTORAGE) E MOTOR DE PREDECESSORAS
+     * ========================================================================= */
+    function inicializarBancoLocal() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (parsed && Array.isArray(parsed.projetos) && parsed.projetos.length > 0) {
+            db = parsed;
+            db.projetos.forEach(p => recalcularAtividadesProjeto(p, false));
+            if (!db.projetos.find(p => p.projId === db.projIdAtivo)) {
+              db.projIdAtivo = db.projetos[0].projId;
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Iniciando novo banco local:', e);
+      }
+
+      const idInicial = 'proj_' + Date.now();
+      const projPadrao = {
+        projId: idInicial,
+        titulo: 'Modernização com Inversor de Frequência',
+        gerente: 'Eng. Responsável',
+        empresa: 'Sua Empresa Ltda',
+        dataProjeto: dataHojeFormatada(),
+        mesInicial: 12,
+        totalMeses: 13,
+        semanaFimProjeto: 29,
+        atividades: obterAtividadesExemplo()
+      };
+      recalcularAtividadesProjeto(projPadrao, false);
+      db = { projIdAtivo: idInicial, projetos: [projPadrao] };
+      salvarBancoLocal();
+    }
+
+    function salvarBancoLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error('Erro ao gravar no navegador:', e);
+      }
+    }
+
+    function obterProjetoAtivo() {
+      return db.projetos.find(p => p.projId === db.projIdAtivo) || db.projetos[0];
+    }
+
+    /**
+     * Motor de cascateamento:
+     * 1. Ordena por fase preservando ordem interna das linhas
+     * 2. Se reindexar=true, renumera IDs 1..N e remapeia TODAS as predecessoras (sem risco de converter em data!)
+     * 3. Calcula início e fim em cascata respeitando múltiplas predecessoras e deslocamentos
+     */
+    function recalcularAtividadesProjeto(projeto, reindexar) {
+      const lista = projeto.atividades || [];
+      lista.forEach((item, idx) => {
+        item._ordem = idx;
+        if (!item.oldId) item.oldId = String(item.id);
+      });
+
+      lista.sort((a, b) => (Number(a.faseNum) - Number(b.faseNum)) || (a._ordem - b._ordem));
+
+      if (reindexar) {
+        const mapaOldNew = {};
+        lista.forEach((a, idx) => {
+          const novoId = String(idx + 1);
+          if (a.oldId) mapaOldNew[String(a.oldId)] = novoId;
+          a.id = novoId;
+        });
+
+        lista.forEach(a => {
+          if (!a.predecessorasStr) return;
+          const tokens = String(a.predecessorasStr).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+          const remapeados = [];
+          tokens.forEach(tok => {
+            const novo = mapaOldNew[tok];
+            if (novo && novo !== a.id && !remapeados.includes(novo)) {
+              remapeados.push(novo);
+            }
+          });
+          a.predecessorasStr = remapeados.join(', ');
+        });
+      }
+
+      const mapa = {};
+      lista.forEach(a => {
+        a.id = String(a.id);
+        a.oldId = a.id;
+        a.faseNum = Number(a.faseNum) || 1;
+        a.inicioManual = Math.max(1, Number(a.inicioManual) || 1);
+        a.duracao = Math.max(0, Number(a.duracao) || 0);
+        a.deslocamento = Number(a.deslocamento) || 0;
+        a.predecessorasStr = String(a.predecessorasStr || '')
+          .split(/[,;]+/).map(s => s.trim()).filter(Boolean).join(', ');
+        a.inicioCalc = a.inicioManual;
+        a.fimCalc = a.duracao > 0 ? (a.inicioCalc + a.duracao - 1) : a.inicioCalc;
+        mapa[a.id] = a;
+      });
+
+      const maxIter = lista.length + 2;
+      for (let iter = 0; iter < maxIter; iter++) {
+        let mudou = false;
+        lista.forEach(a => {
+          if (!a.predecessorasStr) return;
+          const preds = a.predecessorasStr.split(',').map(s => s.trim()).filter(Boolean);
+          let maiorFim = 0;
+          let achou = false;
+
+          preds.forEach(pid => {
+            if (mapa[pid] && pid !== a.id) {
+              achou = true;
+              if (mapa[pid].fimCalc > maiorFim) maiorFim = mapa[pid].fimCalc;
+            }
+          });
+
+          if (achou) {
+            const novoIni = Math.max(1, maiorFim + 1 + a.deslocamento);
+            const novoFim = a.duracao > 0 ? (novoIni + a.duracao - 1) : novoIni;
+            if (novoIni !== a.inicioCalc || novoFim !== a.fimCalc) {
+              a.inicioCalc = novoIni;
+              a.fimCalc = novoFim;
+              mudou = true;
+            }
+          }
+        });
+        if (!mudou) break;
+      }
+
+      lista.forEach(a => delete a._ordem);
+      projeto.atividades = lista;
+    }
+
+    /* =========================================================================
+     * CONTROLES DE INTERFACE E NAVEGAÇÃO
+     * ========================================================================= */
+    function esc(texto) {
+      return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function mostrarStatus(msg, tipo = 'ok') {
+      const el = document.getElementById('statusBadge');
+      el.textContent = msg;
+      el.className = 'status-pill ' + (tipo === 'work' ? 'status-work' : 'status-ok');
+      if (tipo !== 'work') {
+        clearTimeout(window._statusTimer);
+        window._statusTimer = setTimeout(() => { el.className = 'status-pill'; }, 2600);
+      }
+    }
+
+    function alternarSidebar() {
+      document.getElementById('painelLateral').classList.toggle('collapsed');
+      setTimeout(() => requestAnimationFrame(desenharSetasMSProject), 230);
+    }
+
+    function abrirAba(nome) {
+      ['Form', 'Lista', 'Config'].forEach(aba => {
+        document.getElementById('tab' + aba).classList.toggle('active', aba === nome);
+        document.getElementById('tabBtn' + aba).classList.toggle('active', aba === nome);
+      });
+    }
+
+    function mudarVisualizacao(modo) {
+      modoVisualizacao = modo;
+      document.getElementById('viewBtnGantt').classList.toggle('active', modo === 'gantt');
+      document.getElementById('viewBtnEap').classList.toggle('active', modo === 'eap');
+      document.getElementById('viewBtnKanban').classList.toggle('active', modo === 'kanban');
+      document.getElementById('btnToggleSetas').style.display = (modo === 'gantt') ? 'inline-flex' : 'none';
+      renderizarTelaPrincipal();
+    }
+
+    function alternarSetas() {
+      mostrarSetas = !mostrarSetas;
+      const btn = document.getElementById('btnToggleSetas');
+      btn.textContent = mostrarSetas ? '🔀 Setas: ON' : '🔀 Setas: OFF';
+      btn.className = mostrarSetas ? 'btn btn-toggle-on' : 'btn btn-outline';
+      desenharSetasMSProject();
+    }
+
+    function toggleMenuExport(e) {
+      e.stopPropagation();
+      document.getElementById('menuExportacao').classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+      const m = document.getElementById('menuExportacao');
+      if (m) m.classList.remove('open');
+    });
+
+    function atualizarInterfaceCompleta() {
+      const p = obterProjetoAtivo();
+
+      // Seletor superior de projetos
+      const selProj = document.getElementById('seletorProjeto');
+      selProj.innerHTML = db.projetos.map(proj =>
+        `<option value="${esc(proj.projId)}" ${proj.projId === p.projId ? 'selected' : ''}>${esc(proj.titulo)}</option>`
+      ).join('');
+
+      // Formulário de cabeçalho
+      document.getElementById('cfgTitulo').value = p.titulo || '';
+      document.getElementById('cfgGerente').value = p.gerente || '';
+      document.getElementById('cfgEmpresa').value = p.empresa || '';
+      document.getElementById('cfgData').value = p.dataProjeto || '';
+      document.getElementById('cfgMesInicial').value = p.mesInicial || 12;
+      document.getElementById('cfgTotalMeses').value = p.totalMeses || 13;
+      document.getElementById('cfgSemanaFim').value = p.semanaFimProjeto ?? 0;
+
+      aoMudarFaseFormulario();
+      renderizarListaLateral();
+      renderizarTelaPrincipal();
+    }
+
+    /* =========================================================================
+     * RENDERIZAÇÃO DOS 3 MODOS: GANTT + SETAS, TABELA EAP E KANBAN
+     * ========================================================================= */
+    function obterCabeçalhoExecutivoHTML(p, mostrarLegendaSetas) {
+      const ativs = p.atividades;
+      const maiorSemana = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 0);
+      const totalMarcos = ativs.filter(a => a.duracao === 0).length;
+      const totalVinculos = ativs.filter(a => a.predecessorasStr !== '').length;
+
+      return `
+        <div class="exec-header">
+          <div class="exec-title-row">
+            <div class="exec-title">MODELO DE CRONOGRAMA</div>
+            ${mostrarLegendaSetas ? `
+              <div class="arrow-legend no-print">
+                <span><i class="legend-dot" style="background:#334155;"></i>Vínculo MS Project</span>
+                <span><i class="legend-dot" style="background:#ea580c;"></i>Predecessoras (Hover)</span>
+                <span><i class="legend-dot" style="background:#16a34a;"></i>Sucessoras (Hover)</span>
+              </div>
+            ` : ''}
+          </div>
+          <div class="meta-grid">
+            <div class="meta-row"><span class="meta-label">TÍTULO DO PROJETO</span><span class="meta-val">${esc(p.titulo || '-')}</span></div>
+            <div class="meta-row"><span class="meta-label">NOME DA EMPRESA</span><span class="meta-val">${esc(p.empresa || '-')}</span></div>
+            <div class="meta-row"><span class="meta-label">GERENTE DO PROJETO</span><span class="meta-val">${esc(p.gerente || '-')}</span></div>
+            <div class="meta-row"><span class="meta-label">DATA</span><span class="meta-val">${esc(p.dataProjeto || '-')}</span></div>
+          </div>
+          ${!mostrarLegendaSetas ? `
+            <div class="kpi-strip" style="margin-top:14px; margin-bottom:4px;">
+              <div class="kpi-box"><div class="kpi-label">Total Atividades</div><div class="kpi-value">${ativs.length}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Prazo Total Calculado</div><div class="kpi-value">${maiorSemana} semanas</div></div>
+              <div class="kpi-box"><div class="kpi-label">Dependências</div><div class="kpi-value">${totalVinculos}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Marcos (◆)</div><div class="kpi-value">${totalMarcos}</div></div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderizarTelaPrincipal() {
+      if (modoVisualizacao === 'eap') {
+        renderizarVisaoEAP();
+      } else if (modoVisualizacao === 'kanban') {
+        renderizarVisaoKanban();
+      } else {
+        renderizarVisaoGantt();
+      }
+    }
+
+    function renderizarVisaoGantt() {
+      const p = obterProjetoAtivo();
+      const ativs = p.atividades;
+      const mesInicial = Number(p.mesInicial) || 12;
+      const totalMeses = Math.min(24, Math.max(3, Number(p.totalMeses) || 13));
+      const totalSemanas = totalMeses * 4;
+      const idEditando = document.getElementById('idEdicao').value;
+
+      let semanaFim = Number(p.semanaFimProjeto) || 0;
+      if (semanaFim <= 0) {
+        const maxFim = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 12);
+        semanaFim = Math.min(totalSemanas, maxFim + 1);
+      }
+
+      const mesesInfo = [];
+      for (let m = 0; m < totalMeses; m++) {
+        const mesIdx = (mesInicial - 1 + m) % 12;
+        mesesInfo.push({ nome: MESES_NOMES[mesIdx], trimestre: 'T' + (Math.floor(mesIdx / 3) + 1) });
+      }
+
+      const blocosTrimestre = [];
+      mesesInfo.forEach(m => {
+        const ult = blocosTrimestre[blocosTrimestre.length - 1];
+        if (ult && ult.trimestre === m.trimestre) ult.colspan += 4;
+        else blocosTrimestre.push({ trimestre: m.trimestre, colspan: 4 });
+      });
+
+      const contagemFase = {};
+      ativs.forEach((a, idx) => {
+        if (idx === 0 || ativs[idx - 1].faseNum !== a.faseNum) {
+          let count = 1;
+          for (let j = idx + 1; j < ativs.length && ativs[j].faseNum === a.faseNum; j++) count++;
+          contagemFase[idx] = count;
+        }
+      });
+
+      let html = obterCabeçalhoExecutivoHTML(p, true) + `
+        <div class="gantt-canvas-wrap" id="ganttCanvasWrap">
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th class="th-dark" colspan="2">FASE</th>
+                <th class="th-dark">DETALHES</th>
+                ${blocosTrimestre.map(b => `<th class="th-dark" colspan="${b.colspan}">${b.trimestre}</th>`).join('')}
+              </tr>
+              <tr>
+                <th class="th-semana-label" colspan="3" rowspan="2">SEMANA DO PROJETO:</th>
+                ${mesesInfo.map((m, idx) => `<th class="${idx % 2 === 0 ? 'th-mes-par' : 'th-mes-impar'}" colspan="4">${m.nome}</th>`).join('')}
+              </tr>
+              <tr>
+                ${mesesInfo.map(() => `<th class="th-week">1</th><th class="th-week">2</th><th class="th-week">3</th><th class="th-week">4</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      if (ativs.length === 0) {
+        html += `<tr><td colspan="${3 + totalSemanas}" style="padding:28px !important; text-align:center; color:#64748b;">Projeto em branco. Cadastre a primeira atividade no painel lateral à esquerda.</td></tr>`;
+      } else {
+        ativs.forEach((a, idx) => {
+          const cor = PALETA_FASES[((a.faseNum - 1) % 5) + 1];
+          const ehFimDaFase = (idx === ativs.length - 1) || (ativs[idx + 1].faseNum !== a.faseNum);
+          const bordaFase = ehFimDaFase ? `border-bottom: 2px solid ${cor.faseBg};` : '';
+          const classeEditando = String(idEditando) === String(a.id) ? 'editing-row' : '';
+          const podeSubir = idx > 0 && ativs[idx - 1].faseNum === a.faseNum;
+          const podeDescer = idx < ativs.length - 1 && ativs[idx + 1].faseNum === a.faseNum;
+
+          html += `<tr class="gantt-row" onmouseenter="destacarConexoes('${esc(a.id)}')" onmouseleave="limparDestaqueConexoes()">`;
+
+          if (contagemFase[idx]) {
+            const span = contagemFase[idx];
+            html += `
+              <td class="td-fase-num" rowspan="${span}" style="background:${cor.faseBg}; border-bottom: 2px solid ${cor.faseBg};">${a.faseNum}</td>
+              <td class="td-fase-nome" rowspan="${span}" style="color:${cor.textoCor}; border-bottom: 2px solid ${cor.faseBg};">${esc(a.faseNome)}</td>
+            `;
+          }
+
+          const predTag = a.predecessorasStr ? `<span class="pred-badge" title="Predecessoras: #${esc(a.predecessorasStr)}">🔗 #${esc(a.predecessorasStr)}</span>` : '';
+          html += `
+            <td style="${bordaFase}">
+              <div class="td-detalhe ${classeEditando}" style="color:${cor.textoCor};">
+                <div class="detalhe-texto" onclick="carregarEdicao('${esc(a.id)}')" title="Clique para editar [#${esc(a.id)}] ${esc(a.nome)}">
+                  <b>[#${esc(a.id)}]</b> ${esc(a.nome)}
+                </div>
+                ${predTag}
+                <div class="row-quick-tools">
+                  <button class="icon-btn move-btn" title="Subir" ${podeSubir ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', -1)">▲</button>
+                  <button class="icon-btn move-btn" title="Descer" ${podeDescer ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', 1)">▼</button>
+                  <button class="icon-btn ins-btn" title="Inserir atividade logo abaixo da #${esc(a.id)}" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button>
+                </div>
+              </div>
+            </td>
+          `;
+
+          for (let s = 1; s <= totalSemanas; s++) {
+            if (s === semanaFim) {
+              if (idx === 0) {
+                html += `<td class="td-fim-projeto" rowspan="${ativs.length}">F<br>I<br>M<br><br>D<br>O<br><br>P<br>R<br>O<br>J<br>E<br>T<br>O</td>`;
+              }
+              continue;
+            }
+
+            const ehMarco = a.duracao === 0 && s === a.inicioCalc;
+            const ativo = a.duracao > 0 && s >= a.inicioCalc && s <= a.fimCalc;
+            let conteudoBarra = '';
+
+            if (ehMarco) {
+              conteudoBarra = `<div class="milestone-diamond bar-anchor" data-task="${esc(a.id)}" style="background:${cor.faseBg};"></div>`;
+            } else if (ativo) {
+              const clsIni = (s === a.inicioCalc) ? 'bar-start' : '';
+              const clsFim = (s === a.fimCalc) ? 'bar-end' : '';
+              conteudoBarra = `<div class="bar-seg bar-anchor ${clsIni} ${clsFim}" data-task="${esc(a.id)}" style="background:${cor.barraBg};"></div>`;
+            }
+
+            const tip = (ativo || ehMarco)
+              ? `[#${esc(a.id)}] ${esc(a.nome)} (Sem. ${a.inicioCalc} a ${a.fimCalc})`
+              : `Semana ${s}`;
+
+            html += `<td class="td-cell" style="${bordaFase}" title="${tip}">${conteudoBarra}</td>`;
+          }
+          html += `</tr>`;
+        });
+      }
+
+      html += `
+            </tbody>
+          </table>
+          <svg id="ganttArrowsSvg" class="arrows-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      `;
+
+      document.getElementById('areaCronograma').innerHTML = html;
+      requestAnimationFrame(desenharSetasMSProject);
+    }
+
+    /**
+     * MODO 2: Tabela Analítica EAP / WBS estilo Planilha de Tarefas do MS Project
+     */
+    function renderizarVisaoEAP() {
+      const p = obterProjetoAtivo();
+      const ativs = p.atividades;
+      const maxFim = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 0);
+
+      // Identifica tarefas que determinam o fim do projeto ou alimentam diretamente o término
+      const sucessorasMap = {};
+      ativs.forEach(a => {
+        if (!a.predecessorasStr) return;
+        a.predecessorasStr.split(',').map(s => s.trim()).filter(Boolean).forEach(pid => {
+          if (!sucessorasMap[pid]) sucessorasMap[pid] = [];
+          sucessorasMap[pid].push(a.id);
+        });
+      });
+
+      let html = obterCabeçalhoExecutivoHTML(p, false) + `
+        <table class="eap-table">
+          <thead>
+            <tr>
+              <th style="width:55px;">ID</th>
+              <th style="width:210px;">Fase</th>
+              <th>Atividade / Entrega</th>
+              <th style="width:120px;">Predecessoras</th>
+              <th style="width:110px;">Sucessoras</th>
+              <th style="width:95px;">Início</th>
+              <th style="width:95px;">Término</th>
+              <th style="width:95px;">Duração</th>
+              <th style="width:110px;">Tipo</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      if (!ativs.length) {
+        html += `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhuma atividade cadastrada.</td></tr>`;
+      } else {
+        ativs.forEach(a => {
+          const cor = PALETA_FASES[((a.faseNum - 1) % 5) + 1];
+          const succs = sucessorasMap[a.id] ? sucessorasMap[a.id].map(x => '#' + x).join(', ') : '—';
+          const preds = a.predecessorasStr ? a.predecessorasStr.split(',').map(x => '#' + x.trim()).join(', ') : '—';
+          const lagTxt = a.deslocamento !== 0 ? ` (${a.deslocamento > 0 ? '+' : ''}${a.deslocamento}s)` : '';
+          const ehEntregaFinal = a.fimCalc === maxFim && maxFim > 0;
+
+          html += `
+            <tr style="cursor:pointer;" onclick="carregarEdicao('${esc(a.id)}')">
+              <td><b>#${esc(a.id)}</b></td>
+              <td><span class="fase-pill" style="background:${cor.faseBg};">F${a.faseNum}</span> <span style="font-size:11.5px; font-weight:600; color:${cor.textoCor};">${esc(a.faseNome)}</span></td>
+              <td style="font-weight:600;">${esc(a.nome)}</td>
+              <td>${esc(preds)}${esc(lagTxt)}</td>
+              <td style="color:#475569;">${esc(succs)}</td>
+              <td>Semana ${a.inicioCalc}</td>
+              <td>Semana ${a.fimCalc}</td>
+              <td>${a.duracao === 0 ? '0 (Marco ◆)' : a.duracao + ' sem.'}</td>
+              <td>
+                ${a.duracao === 0
+                  ? '<span class="crit-pill" style="background:#fef3c7; color:#92400e;">◆ Marco</span>'
+                  : (ehEntregaFinal
+                      ? '<span class="crit-pill" style="background:#fee2e2; color:#b91c1c;">🔥 Limite Prazo</span>'
+                      : '<span class="crit-pill" style="background:#e2e8f0; color:#334155;">Tarefa</span>')}
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      html += `</tbody></table>`;
+      document.getElementById('areaCronograma').innerHTML = html;
+    }
+
+    /**
+     * MODO 3: Quadro Kanban agrupado pelas Fases do Projeto
+     */
+    function renderizarVisaoKanban() {
+      const p = obterProjetoAtivo();
+      const ativs = p.atividades;
+
+      const grupos = {};
+      ativs.forEach(a => {
+        if (!grupos[a.faseNum]) {
+          grupos[a.faseNum] = { faseNum: a.faseNum, faseNome: a.faseNome, itens: [] };
+        }
+        grupos[a.faseNum].itens.push(a);
+      });
+
+      let html = obterCabeçalhoExecutivoHTML(p, false) + `<div class="kanban-board">`;
+      const chaves = Object.keys(grupos).sort((a, b) => Number(a) - Number(b));
+
+      if (!chaves.length) {
+        html += `<div style="padding:24px; color:#64748b;">Nenhuma atividade cadastrada.</div>`;
+      } else {
+        chaves.forEach(k => {
+          const g = grupos[k];
+          const cor = PALETA_FASES[((g.faseNum - 1) % 5) + 1];
+          html += `
+            <div class="kanban-col">
+              <div class="kanban-col-header" style="background:${cor.faseBg};">
+                <span>Fase ${g.faseNum}: ${esc(g.faseNome)}</span>
+                <span style="background:rgba(255,255,255,0.22); padding:2px 7px; border-radius:99px; font-size:11px;">${g.itens.length}</span>
+              </div>
+              <div class="kanban-cards">
+                ${g.itens.map(a => `
+                  <div class="kanban-card" style="border-left: 4px solid ${cor.barraBg};" onclick="carregarEdicao('${esc(a.id)}')">
+                    <div class="kanban-card-title">[#${esc(a.id)}] ${esc(a.nome)}</div>
+                    <div class="kanban-card-footer">
+                      <span>🗓️ Sem. ${a.inicioCalc}–${a.fimCalc} (${a.duracao === 0 ? '◆' : a.duracao + 's'})</span>
+                      ${a.predecessorasStr ? `<span class="pred-badge">🔗 #${esc(a.predecessorasStr)}</span>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+      document.getElementById('areaCronograma').innerHTML = html;
+    }
+
+    /* =========================================================================
+     * CAMADA VETORIAL SVG — SETAS ORTOGONAIS ESTILO MS PROJECT
+     * ========================================================================= */
+    function desenharSetasMSProject() {
+      if (modoVisualizacao !== 'gantt') return;
+      const wrap = document.getElementById('ganttCanvasWrap');
+      const svg = document.getElementById('ganttArrowsSvg');
+      if (!wrap || !svg) return;
+
+      if (!mostrarSetas) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const p = obterProjetoAtivo();
+      const w = wrap.scrollWidth;
+      const h = wrap.scrollHeight;
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const wrapRect = wrap.getBoundingClientRect();
+      const gruposSvg = [];
+
+      const ancorasPorId = {};
+      p.atividades.forEach(a => {
+        const els = wrap.querySelectorAll(`.bar-anchor[data-task="${CSS.escape(String(a.id))}"]`);
+        if (els.length > 0) {
+          ancorasPorId[String(a.id)] = {
+            primeiro: els[0].getBoundingClientRect(),
+            ultimo: els[els.length - 1].getBoundingClientRect()
+          };
+        }
+      });
+
+      p.atividades.forEach(a => {
+        if (!a.predecessorasStr) return;
+        const succBox = ancorasPorId[String(a.id)];
+        if (!succBox) return;
+
+        const preds = String(a.predecessorasStr).split(',').map(s => s.trim()).filter(Boolean);
+        preds.forEach(predId => {
+          const predBox = ancorasPorId[String(predId)];
+          if (!predBox || String(predId) === String(a.id)) return;
+
+          const pEnd = predBox.ultimo;
+          const sStart = succBox.primeiro;
+
+          const x1 = +(pEnd.right - wrapRect.left).toFixed(1);
+          const y1 = +(pEnd.top - wrapRect.top + pEnd.height / 2).toFixed(1);
+
+          const x2 = +(sStart.left - wrapRect.left).toFixed(1);
+          const y2 = +(sStart.top - wrapRect.top + sStart.height / 2).toFixed(1);
+          const sTop = +(sStart.top - wrapRect.top).toFixed(1);
+          const sBottom = +(sStart.bottom - wrapRect.top).toFixed(1);
+          const sRight = +(sStart.right - wrapRect.left).toFixed(1);
+
+          const descendo = y2 >= y1;
+          let d = '';
+          let poly = '';
+
+          if (x2 >= x1 - 3 && x2 <= x1 + 12) {
+            const dropX = +Math.min(x2 + 9, Math.max(x2 + 4, sRight - 3)).toFixed(1);
+            const tipY = descendo ? sTop : sBottom;
+            const endLineY = descendo ? (tipY - 5) : (tipY + 5);
+
+            d = `M ${x1} ${y1} L ${dropX} ${y1} L ${dropX} ${endLineY}`;
+            poly = descendo
+              ? `${dropX},${tipY} ${dropX - 3.8},${tipY - 5.5} ${dropX + 3.8},${tipY - 5.5}`
+              : `${dropX},${tipY} ${dropX - 3.8},${tipY + 5.5} ${dropX + 3.8},${tipY + 5.5}`;
+          } else if (x2 > x1 + 12) {
+            const turnX = +(x1 + 8).toFixed(1);
+            const endLineX = +(x2 - 5).toFixed(1);
+
+            d = `M ${x1} ${y1} L ${turnX} ${y1} L ${turnX} ${y2} L ${endLineX} ${y2}`;
+            poly = `${x2},${y2} ${x2 - 5.5},${y2 - 3.8} ${x2 - 5.5},${y2 + 3.8}`;
+          } else {
+            const outX = +(x1 + 8).toFixed(1);
+            const corredorY = Math.max(2, descendo ? +(sTop - 4.5).toFixed(1) : +(sBottom + 4.5).toFixed(1));
+            const inX = +Math.max(4, x2 - 9).toFixed(1);
+            const endLineX = +(x2 - 5).toFixed(1);
+
+            d = `M ${x1} ${y1} L ${outX} ${y1} L ${outX} ${corredorY} L ${inX} ${corredorY} L ${inX} ${y2} L ${endLineX} ${y2}`;
+            poly = `${x2},${y2} ${x2 - 5.5},${y2 - 3.8} ${x2 - 5.5},${y2 + 3.8}`;
+          }
+
+          // Atributos inline garantem fidelidade total ao exportar para PNG / PDF via html2canvas
+          gruposSvg.push(`
+            <g class="dep-arrow" data-from="${esc(predId)}" data-to="${esc(a.id)}">
+              <path class="arrow-halo" d="${d}" stroke="#ffffff" stroke-width="3.6" fill="none" opacity="0.9" stroke-linejoin="round"></path>
+              <path class="arrow-line" d="${d}" stroke="#334155" stroke-width="1.6" fill="none" stroke-linejoin="round"></path>
+              <polygon class="arrow-head" points="${poly}" fill="#334155"></polygon>
+            </g>
+          `);
+        });
+      });
+
+      svg.innerHTML = gruposSvg.join('');
+    }
+
+    function destacarConexoes(taskId) {
+      const setas = document.querySelectorAll('#ganttArrowsSvg .dep-arrow');
+      if (!setas.length) return;
+
+      let temConexao = false;
+      setas.forEach(g => {
+        if (g.dataset.to === String(taskId) || g.dataset.from === String(taskId)) temConexao = true;
+      });
+      if (!temConexao) return;
+
+      const svg = document.getElementById('ganttArrowsSvg');
+      setas.forEach(g => {
+        g.classList.remove('arrow-in', 'arrow-out', 'arrow-dim');
+        if (g.dataset.to === String(taskId)) {
+          g.classList.add('arrow-in');
+          svg.appendChild(g);
+        } else if (g.dataset.from === String(taskId)) {
+          g.classList.add('arrow-out');
+          svg.appendChild(g);
+        } else {
+          g.classList.add('arrow-dim');
+        }
+      });
+    }
+
+    function limparDestaqueConexoes() {
+      document.querySelectorAll('#ganttArrowsSvg .dep-arrow').forEach(g => {
+        g.classList.remove('arrow-in', 'arrow-out', 'arrow-dim');
+      });
+    }
+
+    window.addEventListener('resize', () => requestAnimationFrame(desenharSetasMSProject));
+
+    /* =========================================================================
+     * CRUD DE ATIVIDADES, INSERÇÃO INTERMEDIÁRIA E MOVIMENTAÇÃO CASCATEADA
+     * ========================================================================= */
+    function aoMudarFaseFormulario(posicaoPreSelecionada) {
+      const p = obterProjetoAtivo();
+      const idEdicao = document.getElementById('idEdicao').value;
+      const faseNum = Number(document.getElementById('faseNum').value);
+      const tarefasDaFase = p.atividades.filter(a => a.faseNum === faseNum);
+
+      if (!idEdicao && tarefasDaFase.length > 0) {
+        document.getElementById('faseNome').value = tarefasDaFase[0].faseNome;
+      }
+
+      const selPos = document.getElementById('posicaoAlvo');
+      const opcoes = [];
+
+      if (idEdicao) {
+        const editada = p.atividades.find(a => String(a.id) === String(idEdicao));
+        if (editada && editada.faseNum === faseNum) {
+          opcoes.push(`<option value="MANTER">Manter na posição atual (#${esc(idEdicao)})</option>`);
+        }
+        opcoes.push(`<option value="INICIO_FASE">Mover para o início da Fase ${faseNum}</option>`);
+        tarefasDaFase.forEach(t => {
+          if (String(t.id) !== String(idEdicao)) {
+            opcoes.push(`<option value="${esc(t.id)}">Mover para logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 32))}</option>`);
+          }
+        });
+        opcoes.push(`<option value="FINAL_FASE">Mover para o final da Fase ${faseNum}</option>`);
+      } else {
+        opcoes.push(`<option value="FINAL_FASE">No final da Fase ${faseNum} (Padrão)</option>`);
+        if (tarefasDaFase.length > 0) {
+          opcoes.push(`<option value="INICIO_FASE">No início da Fase ${faseNum} (assumirá #${tarefasDaFase[0].id})</option>`);
+        }
+        tarefasDaFase.forEach(t => {
+          const proxId = Number(t.id) + 1;
+          opcoes.push(`<option value="${esc(t.id)}">Logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 28))} (entra como #${proxId})</option>`);
+        });
+      }
+
+      selPos.innerHTML = opcoes.join('');
+      if (posicaoPreSelecionada) selPos.value = String(posicaoPreSelecionada);
+    }
+
+    function prepararInsercaoApos(idReferencia) {
+      const p = obterProjetoAtivo();
+      const ref = p.atividades.find(x => String(x.id) === String(idReferencia));
+      if (!ref) return;
+
+      limparFormulario();
+      abrirAba('Form');
+      document.getElementById('painelLateral').classList.remove('collapsed');
+      document.getElementById('faseNum').value = ref.faseNum;
+      document.getElementById('faseNome').value = ref.faseNome;
+      aoMudarFaseFormulario(ref.id);
+
+      const novoNumero = Number(ref.id) + 1;
+      const banner = document.getElementById('bannerInsercao');
+      banner.innerHTML = `📌 Inserindo na posição <b>#${novoNumero}</b> (logo após <b>#${esc(ref.id)}</b>). As demais atividades serão cascateadas automaticamente.`;
+      banner.style.display = 'block';
+      document.getElementById('btnCancelarEdicao').style.display = 'inline-flex';
+      document.getElementById('nome').focus();
+    }
+
+    function renderizarListaLateral() {
+      const p = obterProjetoAtivo();
+      const container = document.getElementById('listaAtividades');
+      const ativs = p.atividades;
+
+      if (!ativs.length) {
+        container.innerHTML = '<div class="hint">Nenhuma atividade cadastrada neste projeto.</div>';
+        return;
+      }
+
+      container.innerHTML = ativs.map((a, idx) => {
+        const podeSubir = idx > 0 && ativs[idx - 1].faseNum === a.faseNum;
+        const podeDescer = idx < ativs.length - 1 && ativs[idx + 1].faseNum === a.faseNum;
+        const pred = a.predecessorasStr ? ` • 🔗 #${esc(a.predecessorasStr)}` : '';
+        const durTxt = a.duracao === 0 ? `Marco ◆ (Sem. ${a.inicioCalc})` : `Sem. ${a.inicioCalc} a ${a.fimCalc} (${a.duracao} sem.)`;
+
+        return `
+          <div class="task-item" onmouseenter="destacarConexoes('${esc(a.id)}')" onmouseleave="limparDestaqueConexoes()">
+            <div class="task-info" onclick="carregarEdicao('${esc(a.id)}')">
+              <div class="task-title">[#${esc(a.id)}] F${a.faseNum} - ${esc(a.nome)}</div>
+              <div class="task-meta">${durTxt}${pred}</div>
+            </div>
+            <div style="display:flex; gap:3px;">
+              <button class="icon-btn move-btn" title="Subir" ${podeSubir ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', -1)">▲</button>
+              <button class="icon-btn move-btn" title="Descer" ${podeDescer ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', 1)">▼</button>
+              <button class="icon-btn ins-btn" title="Inserir abaixo desta" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button>
+              <button class="icon-btn edit-btn" title="Editar" onclick="carregarEdicao('${esc(a.id)}')">✎</button>
+              <button class="icon-btn del-btn" title="Excluir" onclick="excluirAtividade('${esc(a.id)}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function carregarEdicao(id) {
+      const p = obterProjetoAtivo();
+      const a = p.atividades.find(x => String(x.id) === String(id));
+      if (!a) return;
+
+      document.getElementById('painelLateral').classList.remove('collapsed');
+      abrirAba('Form');
+      document.getElementById('bannerInsercao').style.display = 'none';
+      document.getElementById('idEdicao').value = a.id;
+      document.getElementById('faseNum').value = a.faseNum;
+      document.getElementById('faseNome').value = a.faseNome;
+      aoMudarFaseFormulario('MANTER');
+
+      document.getElementById('nome').value = a.nome;
+      document.getElementById('inicioManual').value = a.inicioManual;
+      document.getElementById('duracao').value = a.duracao;
+      document.getElementById('predecessorasStr').value = a.predecessorasStr;
+      document.getElementById('deslocamento').value = a.deslocamento;
+
+      document.getElementById('formTitulo').textContent = `✎ Editando Atividade #${a.id}`;
+      document.getElementById('btnSalvarAtiv').textContent = 'Atualizar Atividade';
+      document.getElementById('btnCancelarEdicao').style.display = 'inline-flex';
+      document.getElementById('btnExcluirDireto').style.display = 'inline-flex';
+      renderizarTelaPrincipal();
+    }
+
+    function limparFormulario() {
+      document.getElementById('idEdicao').value = '';
+      document.getElementById('nome').value = '';
+      document.getElementById('predecessorasStr').value = '';
+      document.getElementById('deslocamento').value = '0';
+      document.getElementById('bannerInsercao').style.display = 'none';
+      document.getElementById('formTitulo').textContent = 'Nova Atividade';
+      document.getElementById('btnSalvarAtiv').textContent = 'Salvar Atividade';
+      document.getElementById('btnCancelarEdicao').style.display = 'none';
+      document.getElementById('btnExcluirDireto').style.display = 'none';
+      aoMudarFaseFormulario('FINAL_FASE');
+      renderizarTelaPrincipal();
+    }
+
+    function inserirNaPosicaoLista(lista, item, posicaoAlvo) {
+      if (posicaoAlvo === 'INICIO_FASE') {
+        const idxPrim = lista.findIndex(t => t.faseNum === item.faseNum);
+        if (idxPrim !== -1) {
+          lista.splice(idxPrim, 0, item);
+          return;
+        }
+      } else if (posicaoAlvo !== 'FINAL_FASE' && posicaoAlvo !== 'MANTER') {
+        const idxRef = lista.findIndex(t => String(t.oldId) === String(posicaoAlvo));
+        if (idxRef !== -1) {
+          lista.splice(idxRef + 1, 0, item);
+          return;
+        }
+      }
+
+      let ultimoIdxFase = -1;
+      lista.forEach((t, i) => {
+        if (t.faseNum === item.faseNum) ultimoIdxFase = i;
+      });
+
+      if (ultimoIdxFase !== -1) {
+        lista.splice(ultimoIdxFase + 1, 0, item);
+      } else {
+        lista.push(item);
+      }
+    }
+
+    function salvarAtividade() {
+      const nome = document.getElementById('nome').value.trim();
+      if (!nome) { alert('Informe a descrição da atividade.'); return; }
+
+      const p = obterProjetoAtivo();
+      const idEdicao = document.getElementById('idEdicao').value;
+      const faseNum = Number(document.getElementById('faseNum').value) || 1;
+      const faseNome = document.getElementById('faseNome').value.trim() || ('Fase ' + faseNum);
+      const posicaoAlvo = document.getElementById('posicaoAlvo').value;
+
+      p.atividades.forEach(t => { t.oldId = String(t.id); });
+
+      const item = {
+        id: idEdicao ? String(idEdicao) : 'NOVO',
+        oldId: idEdicao ? String(idEdicao) : null,
+        faseNum: faseNum,
+        faseNome: faseNome,
+        nome: nome,
+        inicioManual: Math.max(1, Number(document.getElementById('inicioManual').value) || 1),
+        duracao: Math.max(0, Number(document.getElementById('duracao').value) || 0),
+        predecessorasStr: document.getElementById('predecessorasStr').value.trim(),
+        deslocamento: Number(document.getElementById('deslocamento').value) || 0
+      };
+
+      p.atividades.forEach(t => {
+        if (t.faseNum === faseNum) t.faseNome = faseNome;
+      });
+
+      if (idEdicao) {
+        const idxAtual = p.atividades.findIndex(t => String(t.oldId) === String(idEdicao));
+        if (idxAtual !== -1) {
+          const mudouFase = p.atividades[idxAtual].faseNum !== faseNum;
+          if (posicaoAlvo === 'MANTER' && !mudouFase) {
+            p.atividades[idxAtual] = item;
+          } else {
+            p.atividades.splice(idxAtual, 1);
+            inserirNaPosicaoLista(p.atividades, item, mudouFase && posicaoAlvo === 'MANTER' ? 'FINAL_FASE' : posicaoAlvo);
+          }
+        }
+      } else {
+        inserirNaPosicaoLista(p.atividades, item, posicaoAlvo);
+      }
+
+      recalcularAtividadesProjeto(p, true);
+      salvarBancoLocal();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Atividade salva!');
+    }
+
+    function moverOrdem(idAlvo, direcao) {
+      const p = obterProjetoAtivo();
+      p.atividades.forEach(t => { t.oldId = String(t.id); });
+
+      const idx = p.atividades.findIndex(t => String(t.oldId) === String(idAlvo));
+      if (idx === -1) return;
+      const novoIdx = idx + Number(direcao);
+      if (novoIdx < 0 || novoIdx >= p.atividades.length) return;
+      if (p.atividades[novoIdx].faseNum !== p.atividades[idx].faseNum) return;
+
+      const temp = p.atividades[idx];
+      p.atividades[idx] = p.atividades[novoIdx];
+      p.atividades[novoIdx] = temp;
+
+      recalcularAtividadesProjeto(p, true);
+      salvarBancoLocal();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Ordem e vínculos atualizados!');
+    }
+
+    function excluirEmEdicao() {
+      const id = document.getElementById('idEdicao').value;
+      if (id) excluirAtividade(id);
+    }
+
+    function excluirAtividade(idAlvo) {
+      if (!confirm(`Excluir a atividade #${idAlvo}? As atividades seguintes serão renumeradas preservando as predecessoras.`)) return;
+      const p = obterProjetoAtivo();
+      p.atividades.forEach(t => { t.oldId = String(t.id); });
+      p.atividades = p.atividades.filter(t => String(t.oldId) !== String(idAlvo));
+
+      recalcularAtividadesProjeto(p, true);
+      salvarBancoLocal();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Atividade removida!');
+    }
+
+    function salvarConfig() {
+      const p = obterProjetoAtivo();
+      p.titulo = document.getElementById('cfgTitulo').value.trim() || 'Projeto Sem Título';
+      p.gerente = document.getElementById('cfgGerente').value.trim();
+      p.empresa = document.getElementById('cfgEmpresa').value.trim();
+      p.dataProjeto = document.getElementById('cfgData').value.trim();
+      p.mesInicial = Number(document.getElementById('cfgMesInicial').value) || 12;
+      p.totalMeses = Math.min(24, Math.max(3, Number(document.getElementById('cfgTotalMeses').value) || 13));
+      p.semanaFimProjeto = Math.max(0, Number(document.getElementById('cfgSemanaFim').value) || 0);
+
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Cabeçalho atualizado!');
+    }
+
+    /* =========================================================================
+     * GESTÃO MULTI-PROJETOS
+     * ========================================================================= */
+    function trocarProjeto(novoId) {
+      db.projIdAtivo = novoId;
+      salvarBancoLocal();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Projeto carregado!');
+    }
+
+    function abrirModalNovoProjeto() {
+      const atual = obterProjetoAtivo();
+      document.getElementById('novoProjTitulo').value = '';
+      document.getElementById('novoProjGerente').value = atual.gerente || '';
+      document.getElementById('novoProjEmpresa').value = atual.empresa || '';
+      document.getElementById('novoProjModo').value = 'branco';
+      document.getElementById('modalNovoProj').classList.add('open');
+      document.getElementById('novoProjTitulo').focus();
+    }
+
+    function fecharModalNovoProjeto() {
+      document.getElementById('modalNovoProj').classList.remove('open');
+    }
+
+    function confirmarNovoProjeto() {
+      const titulo = document.getElementById('novoProjTitulo').value.trim();
+      if (!titulo) { alert('Informe um título para o novo projeto.'); return; }
+
+      const atual = obterProjetoAtivo();
+      const modo = document.getElementById('novoProjModo').value;
+      let tarefas = [];
+      let mesInicial = 1;
+      let totalMeses = 12;
+      let semanaFim = 0;
+
+      if (modo === 'exemplo') {
+        tarefas = obterAtividadesExemplo();
+        mesInicial = 12;
+        totalMeses = 13;
+        semanaFim = 29;
+      } else if (modo === 'duplicar') {
+        tarefas = JSON.parse(JSON.stringify(atual.atividades));
+        mesInicial = atual.mesInicial;
+        totalMeses = atual.totalMeses;
+        semanaFim = atual.semanaFimProjeto;
+      }
+
+      const novoProj = {
+        projId: 'proj_' + Date.now(),
+        titulo: titulo,
+        gerente: document.getElementById('novoProjGerente').value.trim(),
+        empresa: document.getElementById('novoProjEmpresa').value.trim(),
+        dataProjeto: dataHojeFormatada(),
+        mesInicial: mesInicial,
+        totalMeses: totalMeses,
+        semanaFimProjeto: semanaFim,
+        atividades: tarefas
+      };
+
+      recalcularAtividadesProjeto(novoProj, false);
+      db.projetos.push(novoProj);
+      db.projIdAtivo = novoProj.projId;
+      salvarBancoLocal();
+
+      fecharModalNovoProjeto();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Novo projeto criado!');
+    }
+
+    function excluirProjetoAtual() {
+      if (db.projetos.length <= 1) {
+        alert('Mantenha pelo menos 1 projeto no painel. Crie outro projeto antes de excluir este.');
+        return;
+      }
+      const atual = obterProjetoAtivo();
+      if (!confirm(`Excluir permanentemente o projeto "${atual.titulo}"?`)) return;
+
+      db.projetos = db.projetos.filter(p => p.projId !== atual.projId);
+      db.projIdAtivo = db.projetos[0].projId;
+      salvarBancoLocal();
+      limparFormulario();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Projeto removido!');
+    }
+
+    /* =========================================================================
+     * EXPORTAÇÃO 1: EXCEL (.XLSX) COM CORES, MESCLAGENS, FASES E ABA EAP
+     * ========================================================================= */
+    function nomeAbaSeguroExcel(titulo, usados) {
+      let limpo = String(titulo || 'Cronograma')
+        .replace(/[\[\]\*\/\\\?\:]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 28)
+        .trim() || 'Cronograma';
+
+      let candidato = limpo;
+      let i = 2;
+      while (usados.has(candidato.toLowerCase())) {
+        candidato = `${limpo.substring(0, 24)} (${i++})`;
+      }
+      usados.add(candidato.toLowerCase());
+      return candidato;
+    }
+
+    function construirWorksheetVisualProjeto(p) {
+      const ws = {};
+      const merges = [];
+      const mesInicial = Number(p.mesInicial) || 12;
+      const totalMeses = Math.min(24, Math.max(3, Number(p.totalMeses) || 13));
+      const totalSemanas = totalMeses * 4;
+      const ativs = p.atividades;
+
+      let semanaFim = Number(p.semanaFimProjeto) || 0;
+      if (semanaFim <= 0) {
+        const maxFim = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 12);
+        semanaFim = Math.min(totalSemanas, maxFim + 1);
+      }
+
+      const colOffset = 4; // Col 0=Margem A, 1=Nº Fase B, 2=Nome Fase C, 3=Detalhes D, 4..=Semanas E..
+
+      function setCell(r, c, v, s, t = 's') {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        ws[ref] = { v: v ?? '', t: (typeof v === 'number' ? 'n' : t), s: s || {} };
+      }
+
+      // Título e Metadados do Cabeçalho Executivo
+      setCell(1, 1, 'MODELO DE CRONOGRAMA', {
+        font: { name: 'Segoe UI', sz: 18, bold: true, color: { rgb: '005493' } },
+        border: { bottom: { style: 'medium', color: { rgb: '005493' } } }
+      });
+      setCell(1, 2, '', { border: { bottom: { style: 'medium', color: { rgb: '005493' } } } });
+      setCell(1, 3, '', { border: { bottom: { style: 'medium', color: { rgb: '005493' } } } });
+      merges.push({ s: { r: 1, c: 1 }, e: { r: 1, c: 3 } });
+
+      const lblStyle = { font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: '555555' } }, border: { bottom: { style: 'thin', color: { rgb: 'E5E7EB' } } } };
+      const valStyle = { font: { name: 'Segoe UI', sz: 9, color: { rgb: '222222' } }, border: { bottom: { style: 'thin', color: { rgb: 'E5E7EB' } } } };
+
+      setCell(3, 1, 'TÍTULO DO PROJETO', lblStyle);
+      setCell(3, 2, '', lblStyle);
+      merges.push({ s: { r: 3, c: 1 }, e: { r: 3, c: 2 } });
+      setCell(3, 3, p.titulo || '', valStyle);
+
+      setCell(4, 1, 'GERENTE DO PROJETO', lblStyle);
+      setCell(4, 2, '', lblStyle);
+      merges.push({ s: { r: 4, c: 1 }, e: { r: 4, c: 2 } });
+      setCell(4, 3, p.gerente || '', valStyle);
+
+      setCell(3, 5, 'NOME DA EMPRESA', lblStyle);
+      merges.push({ s: { r: 3, c: 5 }, e: { r: 3, c: 8 } });
+      setCell(3, 9, p.empresa || '', valStyle);
+      merges.push({ s: { r: 3, c: 9 }, e: { r: 3, c: 16 } });
+
+      setCell(4, 5, 'DATA', lblStyle);
+      merges.push({ s: { r: 4, c: 5 }, e: { r: 4, c: 8 } });
+      setCell(4, 9, p.dataProjeto || '', valStyle);
+      merges.push({ s: { r: 4, c: 9 }, e: { r: 4, c: 16 } });
+
+      // Cabeçalho Escuro da Tabela Gantt (Linhas índice 7, 8 e 9 -> Excel linhas 8, 9, 10)
+      const darkHdr = {
+        fill: { patternType: 'solid', fgColor: { rgb: '333333' } },
+        font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: 'FFFFFF' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+
+      setCell(7, 1, 'FASE', darkHdr);
+      setCell(7, 2, '', darkHdr);
+      merges.push({ s: { r: 7, c: 1 }, e: { r: 7, c: 2 } });
+      setCell(7, 3, 'DETALHES', darkHdr);
+
+      const semHdr = {
+        fill: { patternType: 'solid', fgColor: { rgb: 'EEEEEE' } },
+        font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: '333333' } },
+        alignment: { horizontal: 'right', vertical: 'bottom' }
+      };
+      for (let rr = 8; rr <= 9; rr++) {
+        for (let cc = 1; cc <= 3; cc++) {
+          setCell(rr, cc, (rr === 8 && cc === 1) ? 'SEMANA DO PROJETO:   ' : '', semHdr);
+        }
+      }
+      merges.push({ s: { r: 8, c: 1 }, e: { r: 9, c: 3 } });
+
+      const trimestresPorMes = [];
+      for (let m = 0; m < totalMeses; m++) {
+        const mesIdx = (mesInicial - 1 + m) % 12;
+        const nomeMes = MESES_NOMES[mesIdx];
+        const trimestre = 'T' + (Math.floor(mesIdx / 3) + 1);
+        trimestresPorMes.push(trimestre);
+
+        const cMes = colOffset + m * 4;
+        const bgMes = (m % 2 === 0) ? 'EEEEEE' : 'D9D9D9';
+        const mesStyle = {
+          fill: { patternType: 'solid', fgColor: { rgb: bgMes } },
+          font: { name: 'Segoe UI', sz: 8, bold: true, color: { rgb: '333333' } },
+          alignment: { horizontal: 'center', vertical: 'center' }
+        };
+        const wkStyle = {
+          fill: { patternType: 'solid', fgColor: { rgb: 'EEEEEE' } },
+          font: { name: 'Segoe UI', sz: 8, color: { rgb: '333333' } },
+          alignment: { horizontal: 'center', vertical: 'center' },
+          border: { bottom: { style: 'thin', color: { rgb: 'D1D5DB' } }, right: { style: 'thin', color: { rgb: 'E2E8F0' } } }
+        };
+
+        for (let w = 0; w < 4; w++) {
+          setCell(7, cMes + w, w === 0 ? trimestre : '', darkHdr);
+          setCell(8, cMes + w, w === 0 ? nomeMes : '', mesStyle);
+          setCell(9, cMes + w, w + 1, wkStyle);
+        }
+        merges.push({ s: { r: 8, c: cMes }, e: { r: 8, c: cMes + 3 } });
+      }
+
+      let iniT = 0;
+      for (let m = 1; m <= totalMeses; m++) {
+        if (m === totalMeses || trimestresPorMes[m] !== trimestresPorMes[iniT]) {
+          setCell(7, colOffset + iniT * 4, trimestresPorMes[iniT], darkHdr);
+          merges.push({ s: { r: 7, c: colOffset + iniT * 4 }, e: { r: 7, c: colOffset + m * 4 - 1 } });
+          iniT = m;
+        }
+      }
+
+      // Corpo das Atividades (a partir da linha índice 10 -> Linha 11 do Excel)
+      const rowStart = 10;
+      ativs.forEach((a, idx) => {
+        const r = rowStart + idx;
+        const cor = PALETA_FASES[((a.faseNum - 1) % 5) + 1];
+        const ehFimFase = (idx === ativs.length - 1) || (ativs[idx + 1].faseNum !== a.faseNum);
+        const bottomBorder = ehFimFase
+          ? { style: 'medium', color: { rgb: cor.hexFase } }
+          : { style: 'thin', color: { rgb: 'ECECEC' } };
+
+        setCell(r, 1, a.faseNum, {
+          fill: { patternType: 'solid', fgColor: { rgb: cor.hexFase } },
+          font: { name: 'Segoe UI', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
+          alignment: { horizontal: 'center', vertical: 'center' },
+          border: { bottom: bottomBorder }
+        });
+
+        setCell(r, 2, a.faseNome, {
+          fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
+          font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: cor.hexFase } },
+          alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
+          border: { bottom: bottomBorder }
+        });
+
+        const predInfo = a.predecessorasStr ? ` (Pred: #${a.predecessorasStr})` : '';
+        setCell(r, 3, `[#${a.id}] ${a.nome}${predInfo}`, {
+          fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
+          font: { name: 'Segoe UI', sz: 9, color: { rgb: cor.hexFase } },
+          alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
+          border: { bottom: bottomBorder }
+        });
+
+        for (let s = 1; s <= totalSemanas; s++) {
+          const c = colOffset + s - 1;
+          if (s === semanaFim) {
+            setCell(r, c, idx === 0 ? 'F\nI\nM\n \nD\nO\n \nP\nR\nO\nJ\nE\nT\nO' : '', {
+              fill: { patternType: 'solid', fgColor: { rgb: '333333' } },
+              font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: 'FFFFFF' } },
+              alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+            });
+            continue;
+          }
+
+          const ehMarco = a.duracao === 0 && s === a.inicioCalc;
+          const pintado = a.duracao > 0 && s >= a.inicioCalc && s <= a.fimCalc;
+
+          setCell(r, c, ehMarco ? '◆' : '', {
+            fill: { patternType: 'solid', fgColor: { rgb: pintado ? cor.hexBarra : 'FFFFFF' } },
+            font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: ehMarco ? cor.hexFase : 'FFFFFF' } },
+            alignment: { horizontal: 'center', vertical: 'center' },
+            border: {
+              top: { style: 'thin', color: { rgb: 'ECECEC' } },
+              bottom: bottomBorder,
+              left: { style: 'thin', color: { rgb: 'ECECEC' } },
+              right: { style: 'thin', color: { rgb: 'ECECEC' } }
+            }
+          });
+        }
+      });
+
+      // Mesclagens verticais das Fases e da barra FIM DO PROJETO
+      let iniF = 0;
+      for (let i = 1; i <= ativs.length; i++) {
+        if (i === ativs.length || ativs[i].faseNum !== ativs[iniF].faseNum) {
+          if (i - iniF > 1) {
+            merges.push({ s: { r: rowStart + iniF, c: 1 }, e: { r: rowStart + i - 1, c: 1 } });
+            merges.push({ s: { r: rowStart + iniF, c: 2 }, e: { r: rowStart + i - 1, c: 2 } });
+          }
+          iniF = i;
+        }
+      }
+
+      if (ativs.length > 1 && semanaFim >= 1 && semanaFim <= totalSemanas) {
+        const colFim = colOffset + semanaFim - 1;
+        merges.push({ s: { r: rowStart, c: colFim }, e: { r: rowStart + ativs.length - 1, c: colFim } });
+      }
+
+      const maxRow = Math.max(12, rowStart + ativs.length);
+      const maxCol = colOffset + totalSemanas;
+      ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxRow, c: maxCol } });
+      ws['!merges'] = merges;
+
+      const cols = [
+        { wpx: 18 },
+        { wpx: 45 },
+        { wpx: 200 },
+        { wpx: 320 }
+      ];
+      for (let s = 1; s <= totalSemanas; s++) {
+        cols.push({ wpx: s === semanaFim ? 34 : 26 });
+      }
+      ws['!cols'] = cols;
+
+      const rows = [];
+      rows[1] = { hpx: 28 };
+      rows[7] = { hpx: 24 };
+      rows[8] = { hpx: 22 };
+      rows[9] = { hpx: 22 };
+      for (let i = 0; i < ativs.length; i++) rows[rowStart + i] = { hpx: 25 };
+      ws['!rows'] = rows;
+      ws['!views'] = [{ showGridLines: false }];
+
+      return ws;
+    }
+
+    function construirWorksheetDadosEAP(p) {
+      const headers = ['ID', 'Nº Fase', 'Nome da Fase', 'Atividade / Entrega', 'Predecessoras', 'Deslocamento (Sem.)', 'Início (Sem.)', 'Término (Sem.)', 'Duração (Sem.)'];
+      const dados = [headers];
+      p.atividades.forEach(a => {
+        dados.push([Number(a.id), a.faseNum, a.faseNome, a.nome, a.predecessorasStr || '-', a.deslocamento, a.inicioCalc, a.fimCalc, a.duracao]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(dados);
+      ws['!cols'] = [{ wpx: 45 }, { wpx: 65 }, { wpx: 210 }, { wpx: 310 }, { wpx: 110 }, { wpx: 120 }, { wpx: 95 }, { wpx: 95 }, { wpx: 95 }];
+
+      for (let c = 0; c < headers.length; c++) {
+        const ref = XLSX.utils.encode_cell({ r: 0, c });
+        if (ws[ref]) {
+          ws[ref].s = {
+            fill: { patternType: 'solid', fgColor: { rgb: '005493' } },
+            font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+            alignment: { horizontal: 'center', vertical: 'center' }
+          };
+        }
+      }
+      return ws;
+    }
+
+    function exportarExcel(todosOsProjetos) {
+      if (typeof XLSX === 'undefined') {
+        alert('Biblioteca Excel ainda carregando ou sem conexão com CDN.');
+        return;
+      }
+      mostrarStatus('Gerando planilha Excel estilizada...', 'work');
+
+      setTimeout(() => {
+        try {
+          const wb = XLSX.utils.book_new();
+          const nomesUsados = new Set();
+
+          if (todosOsProjetos) {
+            db.projetos.forEach(proj => {
+              const ws = construirWorksheetVisualProjeto(proj);
+              const nomeAba = nomeAbaSeguroExcel(proj.titulo, nomesUsados);
+              XLSX.utils.book_append_sheet(wb, ws, nomeAba);
+            });
+            XLSX.writeFile(wb, 'Portfolio_Cronogramas_Completo.xlsx');
+          } else {
+            const p = obterProjetoAtivo();
+            const wsVisual = construirWorksheetVisualProjeto(p);
+            const wsDados = construirWorksheetDadosEAP(p);
+            XLSX.utils.book_append_sheet(wb, wsVisual, nomeAbaSeguroExcel(p.titulo, nomesUsados));
+            XLSX.utils.book_append_sheet(wb, wsDados, nomeAbaSeguroExcel('Dados_EAP', nomesUsados));
+            const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
+            XLSX.writeFile(wb, `Cronograma_${slug}.xlsx`);
+          }
+          mostrarStatus('Excel (.xlsx) baixado!');
+        } catch (err) {
+          alert('Erro ao gerar Excel: ' + err.message);
+          mostrarStatus('Erro ao exportar');
+        }
+      }, 60);
+    }
+
+    /* =========================================================================
+     * EXPORTAÇÃO 2: PDF PAISAGEM DIRETO, IMPRESSÃO VETORIAL E IMAGEM PNG
+     * ========================================================================= */
+    async function capturarCanvasCronograma() {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('Biblioteca gráfica html2canvas indisponível.');
+      }
+      desenharSetasMSProject();
+      const alvo = document.getElementById('areaCronograma');
+      return await html2canvas(alvo, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: alvo.scrollWidth + 80,
+        windowHeight: alvo.scrollHeight + 80
+      });
+    }
+
+    async function exportarPDFDireto() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        imprimirVetorial();
+        return;
+      }
+      mostrarStatus('Renderizando PDF em alta definição...', 'work');
+      try {
+        const canvas = await capturarCanvasCronograma();
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth() - 12;
+        const pageH = pdf.internal.pageSize.getHeight() - 12;
+
+        const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+        const renderW = canvas.width * ratio;
+        const renderH = canvas.height * ratio;
+        const offsetX = 6 + (pageW - renderW) / 2;
+        const offsetY = 6;
+
+        pdf.addImage(imgData, 'PNG', offsetX, offsetY, renderW, renderH, undefined, 'FAST');
+
+        const p = obterProjetoAtivo();
+        const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
+        pdf.save(`Cronograma_${slug}.pdf`);
+        mostrarStatus('PDF baixado com sucesso!');
+      } catch (err) {
+        alert('Falha na geração automática de PDF (' + err.message + '). Abrindo impressão nativa.');
+        imprimirVetorial();
+      }
+    }
+
+    function imprimirVetorial() {
+      desenharSetasMSProject();
+      window.print();
+    }
+
+    async function exportarPNG() {
+      mostrarStatus('Gerando imagem PNG em alta resolução...', 'work');
+      try {
+        const canvas = await capturarCanvasCronograma();
+        const p = obterProjetoAtivo();
+        const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
+
+        const link = document.createElement('a');
+        link.download = `Cronograma_${slug}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        mostrarStatus('Imagem PNG baixada!');
+      } catch (err) {
+        alert('Erro ao gerar imagem PNG: ' + err.message);
+      }
+    }
+
+    /* =========================================================================
+     * EXPORTAÇÃO 3: CSV (UTF-8 BOM) E BACKUP PORTÁVEL (.JSON)
+     * ========================================================================= */
+    function exportarCSV() {
+      const p = obterProjetoAtivo();
+      const sep = ';';
+      const cab = ['ID', 'Numero_Fase', 'Nome_Fase', 'Atividade', 'Predecessoras', 'Deslocamento_Semanas', 'Semana_Inicio', 'Semana_Fim', 'Duracao_Semanas'];
+      const linhas = [cab.join(sep)];
+
+      p.atividades.forEach(a => {
+        const campos = [
+          a.id,
+          a.faseNum,
+          `"${String(a.faseNome).replace(/"/g, '""')}"`,
+          `"${String(a.nome).replace(/"/g, '""')}"`,
+          `"${String(a.predecessorasStr || '').replace(/"/g, '""')}"`,
+          a.deslocamento,
+          a.inicioCalc,
+          a.fimCalc,
+          a.duracao
+        ];
+        linhas.push(campos.join(sep));
+      });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EAP_${slug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarStatus('Arquivo CSV baixado!');
+    }
+
+    function exportarJSON() {
+      const conteudo = JSON.stringify(db, null, 2);
+      const blob = new Blob([conteudo], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Cronograma_Pro_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarStatus('Backup JSON exportado!');
+    }
+
+    function acionarImportacaoJSON() {
+      document.getElementById('inputImportJSON').value = '';
+      document.getElementById('inputImportJSON').click();
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const lido = JSON.parse(e.target.result);
+          if (!lido || !Array.isArray(lido.projetos) || lido.projetos.length === 0) {
+            throw new Error('Formato de arquivo inválido.');
+          }
+          db = lido;
+          db.projetos.forEach(p => recalcularAtividadesProjeto(p, false));
+          db.projIdAtivo = db.projetos[0].projId;
+          salvarBancoLocal();
+          limparFormulario();
+          atualizarInterfaceCompleta();
+          mostrarStatus('Backup carregado com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar arquivo JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+     * INICIALIZAÇÃO
+     * ========================================================================= */
+    inicializarBancoLocal();
+    atualizarInterfaceCompleta();
+  </script>
+</body>
+</html>
