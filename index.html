@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cronograma Pro — Gestão de Projetos & Gantt</title>
+  <title>Cronograma Pro v4 — Disciplinas, Dias Úteis & Gantt em Semanas</title>
 
-  <!-- Bibliotecas CDN para Exportação Client-Side (Compatível com GitHub Pages) --><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- Bibliotecas CDN para Exportação Client-Side -->
+  <script type="text/javascript" src="https://gc.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=wlmFLVCStl-pEurAbBVWpWzHwSbEjJpIulHV2nk2B5WbB4HoDM0ns4kjuJUGEIwfpSQaqdbHUigNquEFkrui0XMqQegg5YaETMew1yLu6OAdFcUp2xEQcdTlFs4bmwDfcTchuiw5oZkg9yD8l08plCDHP4DQrCIbjstKLkG7IbTSiSLgHooXAvRCv3bPAkGvuqQKC9MRu33xMiZZo8rQqvIR9WzuATwiy-1pz7A2q-FgItImlwRIg9VlKaK0IJ9kUKiqFVd3SWzNy92Tgox_ugNp97O3Z0DesWml68FriUd5VzmzWOu8I4pGT_5c0Kvbos94fhgweheUpn34-3vkRw" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -26,34 +27,44 @@
       background: var(--bg-app); color: var(--text-main); overflow: hidden;
     }
 
-    /* PORTÃO DE ACESSO */
-    .auth-gate { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(135deg,#003d6b 0%,#005493 55%,#0f172a 100%); }
-    .auth-gate.hidden { display:none; }
-    .auth-card { width:min(410px,100%); padding:30px; background:#fff; border-radius:16px; box-shadow:0 22px 60px rgba(0,0,0,.28); text-align:center; }
-    .auth-icon { font-size:38px; margin-bottom:8px; }
-    .auth-title { margin:0; color:var(--primary); font-size:22px; }
-    .auth-subtitle { margin:8px 0 20px; color:var(--text-muted); font-size:13px; line-height:1.45; }
-    .auth-card label { text-align:left; }
-    .auth-error { min-height:18px; margin-top:10px; color:#b91c1c; font-size:12px; font-weight:600; }
-    .auth-card.shake { animation:auth-shake .28s linear; }
-    @keyframes auth-shake { 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
-
     /* BARRA SUPERIOR */
     .topbar {
-      min-height: 58px; background: #ffffff; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 6px 16px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex-wrap: wrap;
+      min-height: 56px; background: #ffffff; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 14px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex-wrap: wrap;
       z-index: 30;
     }
     .brand {
       display: flex; align-items: center; gap: 8px;
-      font-weight: 800; font-size: 15.5px; color: var(--primary); letter-spacing: -0.2px;
+      font-weight: 800; font-size: 15px; color: var(--primary); letter-spacing: -0.2px;
+    }
+    .unit-badge {
+      font-size: 10.5px; font-weight: 700; background: #eff6ff; color: #1d4ed8;
+      border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 99px;
     }
     .status-pill {
-      font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; display: none;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; display: none;
     }
     .status-work { display: inline-block; background: #e0f2fe; color: #0369a1; }
     .status-ok { display: inline-block; background: #dcfce7; color: #166534; }
+
+    /* SUB-BARRA DE CONTROLES RÁPIDOS (AGRUPAMENTO, FILTRO DISCIPLINA, TOGGLES) */
+    .subbar {
+      background: #f8fafc; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 5px 14px; flex-shrink: 0; flex-wrap: wrap; z-index: 25; font-size: 11.5px;
+    }
+    .subbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ctrl-inline {
+      display: inline-flex; align-items: center; gap: 5px; background: #ffffff;
+      border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 6px;
+    }
+    .ctrl-inline span { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
+    .ctrl-inline select {
+      border: none; background: transparent; padding: 2px 4px; font-size: 11.5px;
+      font-weight: 600; color: #0f172a; width: auto; cursor: pointer;
+    }
+    .ctrl-inline select:focus { outline: none; }
 
     /* SELETOR DE PROJETOS */
     .project-switcher {
@@ -61,12 +72,10 @@
       padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0;
     }
     .project-switcher select {
-      min-width: 195px; max-width: 270px; font-weight: 600; color: #0f172a;
-      border: 1px solid var(--border); padding: 6px 8px; border-radius: 5px; background: #fff;
+      min-width: 180px; max-width: 240px; font-weight: 600; color: #0f172a;
+      border: 1px solid var(--border); padding: 5px 8px; border-radius: 5px; background: #fff;
     }
-    .project-switcher select:disabled {
-      background: #f1f5f9; color: #94a3b8; cursor: not-allowed;
-    }
+    .project-switcher select:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
 
     /* SELETOR DE MODO DE VISUALIZAÇÃO */
     .view-modes {
@@ -74,24 +83,24 @@
       border: 1px solid #e2e8f0; gap: 2px;
     }
     .view-btn {
-      border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+      border: none; background: transparent; padding: 5px 9px; border-radius: 6px;
       font-size: 11.5px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s;
     }
     .view-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .view-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
-    /* BOTÕES E MENU DROPDOWN DE EXPORTAÇÃO */
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    /* BOTÕES E MENU DROPDOWN */
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .btn {
-      padding: 7px 11px; border: none; border-radius: 6px; font-weight: 600;
-      font-size: 12px; cursor: pointer; transition: filter 0.15s, background 0.15s;
+      padding: 6px 10px; border: none; border-radius: 6px; font-weight: 600;
+      font-size: 11.5px; cursor: pointer; transition: filter 0.15s, background 0.15s;
       text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .btn:hover:not(:disabled) { filter: brightness(0.94); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; justify-content: center; padding: 9px; margin-top: 10px; }
     .btn-new-proj { background: #0284c7; color: #fff; }
-    .btn-del-proj { background: #fee2e2; color: #b91c1c; padding: 7px 9px; }
+    .btn-del-proj { background: #fee2e2; color: #b91c1c; padding: 6px 8px; }
     .btn-excel { background: #15803d; color: #fff; }
     .btn-pdf { background: #dc2626; color: #fff; }
     .btn-export-menu { background: #1e293b; color: #fff; }
@@ -123,11 +132,11 @@
 
     /* BARRA LATERAL ESQUERDA */
     .sidebar {
-      width: 355px; background: #ffffff; border-right: 1px solid var(--border);
+      width: 375px; background: #ffffff; border-right: 1px solid var(--border);
       display: flex; flex-direction: column; flex-shrink: 0; transition: margin-left 0.2s;
       position: relative;
     }
-    .sidebar.collapsed { margin-left: -355px; }
+    .sidebar.collapsed { margin-left: -375px; }
     .sidebar-empty-lock {
       position: absolute; inset: 0; background: rgba(255,255,255,0.88);
       backdrop-filter: blur(2px); z-index: 20; display: none;
@@ -138,16 +147,16 @@
 
     .tabs { display: flex; border-bottom: 1px solid var(--border); background: #f8fafc; }
     .tab-btn {
-      flex: 1; padding: 11px 6px; border: none; background: transparent;
-      font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer;
-      border-bottom: 2px solid transparent;
+      flex: 1; padding: 10px 4px; border: none; background: transparent;
+      font-size: 11.5px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+      border-bottom: 2px solid transparent; white-space: nowrap;
     }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #ffffff; }
     .tab-content { flex: 1; overflow-y: auto; padding: 14px; display: none; }
     .tab-content.active { display: block; }
 
     label { display: block; font-weight: 600; font-size: 11px; color: #475569; margin: 9px 0 3px; }
-    input, select {
+    input[type="text"], input[type="number"], select {
       width: 100%; padding: 7px 9px; border: 1px solid var(--border);
       border-radius: 5px; font-size: 12.5px; background: #fff; color: #0f172a;
     }
@@ -155,9 +164,39 @@
     .row { display: flex; gap: 8px; }
     .row > div { flex: 1; }
     .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+    .week-preview-pill {
+      margin-top: 8px; padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 5px; font-size: 11px; color: #334155; font-weight: 600; line-height: 1.4;
+    }
     .insert-banner {
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
       padding: 7px 9px; border-radius: 6px; font-size: 11.5px; margin-bottom: 8px; display: none;
+    }
+
+    /* STEPPER DE FASE INFINITA */
+    .phase-stepper { display: flex; align-items: center; gap: 3px; }
+    .phase-stepper input { text-align: center; font-weight: 700; padding: 7px 4px; }
+    .step-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: #334155;
+      border-radius: 5px; width: 28px; height: 32px; font-weight: 800; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-btn:hover { background: #e2e8f0; }
+
+    /* GERENCIADOR DE DISCIPLINAS */
+    .disc-item {
+      display: flex; align-items: center; gap: 6px; padding: 6px;
+      border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #fff;
+    }
+    .disc-color-input {
+      width: 32px; height: 30px; padding: 1px; border: 1px solid #cbd5e1;
+      border-radius: 5px; cursor: pointer; background: #fff; flex-shrink: 0;
+    }
+    .disc-name-input { flex: 1; font-weight: 600; font-size: 12px !important; padding: 5px 8px !important; }
+    .disc-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+      color: #ffffff; white-space: nowrap; flex-shrink: 0;
     }
 
     /* LISTA LATERAL DE ATIVIDADES */
@@ -180,13 +219,13 @@
     .del-btn { background: #fee2e2; color: #b91c1c; }
 
     /* ÁREA PRINCIPAL DO CRONOGRAMA */
-    .gantt-viewport { flex: 1; overflow: auto; padding: 20px; position: relative; }
+    .gantt-viewport { flex: 1; overflow: auto; padding: 18px; position: relative; }
     .sheet-paper {
-      background: #ffffff; padding: 24px 28px; border-radius: 8px;
+      background: #ffffff; padding: 22px 26px; border-radius: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: inline-block; min-width: 100%;
     }
 
-    /* TELA INICIAL VAZIA (SEM PROJETO INICIADO) */
+    /* TELA INICIAL VAZIA */
     .empty-state-box {
       max-width: 560px; margin: 48px auto; text-align: center; padding: 36px 28px;
       background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px;
@@ -197,16 +236,16 @@
     .empty-state-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
     /* CABEÇALHO EXECUTIVO */
-    .exec-header { margin-bottom: 16px; max-width: 1040px; }
+    .exec-header { margin-bottom: 14px; max-width: 1120px; }
     .exec-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .exec-title {
-      font-size: 23px; font-weight: 800; color: var(--primary);
+      font-size: 22px; font-weight: 800; color: var(--primary);
       border-bottom: 2px solid var(--primary); padding-bottom: 4px; margin-bottom: 12px;
-      display: inline-block; min-width: 400px;
+      display: inline-block; min-width: 360px;
     }
     .arrow-legend {
-      display: inline-flex; align-items: center; gap: 12px; font-size: 11px; color: #475569;
-      background: #f8fafc; padding: 4px 10px; border-radius: 99px; border: 1px solid #e2e8f0;
+      display: inline-flex; align-items: center; gap: 11px; font-size: 11px; color: #475569;
+      background: #f8fafc; padding: 4px 10px; border-radius: 99px; border: 1px solid #e2e8f0; flex-wrap: wrap;
     }
     .legend-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
     .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; font-size: 12px; }
@@ -214,7 +253,12 @@
     .meta-label { width: 155px; font-weight: 700; color: #555555; flex-shrink: 0; }
     .meta-val { color: #222222; font-weight: 500; }
 
-    /* TABELA GANTT + OVERLAY SVG MS PROJECT */
+    /* LEGENDA DE DISCIPLINAS NO CABEÇALHO */
+    .disc-legend-strip {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+    }
+
+    /* TABELA GANTT (EM SEMANAS) + OVERLAY SVG */
     .gantt-canvas-wrap { position: relative; display: inline-block; }
     .arrows-svg {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -234,65 +278,79 @@
     }
     .th-semana-label {
       background: #eeeeee; color: #333333; font-weight: 700; text-align: right;
-      vertical-align: bottom; padding: 6px 14px !important; font-size: 11px;
+      vertical-align: bottom; padding: 5px 14px !important; font-size: 11px;
       border-bottom: 1px solid #d1d5db;
     }
     .th-mes-par { background: #eeeeee; color: #333333; font-weight: 700; text-align: center; height: 22px; font-size: 10.5px; }
     .th-mes-impar { background: #d9d9d9; color: #333333; font-weight: 700; text-align: center; height: 22px; font-size: 10.5px; }
-    .th-day {
-      background: #eeeeee; color: #444444; font-weight: 600; text-align: center;
-      width: 28px; min-width: 28px; height: 22px; font-size: 9px;
-      border-right: 1px solid #e2e8f0; border-bottom: 1px solid #d1d5db;
-    }
-    .th-day.weekend { background: #fff1f2; color: #be123c; }
-    .td-cell.weekend { background: #fffafa; }
-    .th-day.today { box-shadow: inset 0 -3px 0 #0284c7; }
-
     .th-week {
       background: #eeeeee; color: #444444; font-weight: 600; text-align: center;
-      width: 26px; min-width: 26px; height: 22px; font-size: 10px;
+      width: 28px; min-width: 28px; height: 22px; font-size: 10px;
       border-right: 1px solid #e2e8f0; border-bottom: 1px solid #d1d5db;
     }
 
     .td-fase-num {
-      width: 44px; min-width: 44px; color: #ffffff; font-weight: 700;
-      font-size: 15px; text-align: center; vertical-align: middle;
+      width: 42px; min-width: 42px; color: #ffffff; font-weight: 700;
+      font-size: 14px; text-align: center; vertical-align: middle; padding: 4px !important;
     }
     .td-fase-nome {
-      width: 190px; min-width: 190px; background: #f7f7f7; font-weight: 700;
-      font-size: 12.5px; padding: 8px 12px !important; vertical-align: middle; line-height: 1.3;
+      width: 165px; min-width: 165px; background: #f7f7f7; font-weight: 700;
+      font-size: 12px; padding: 6px 10px !important; vertical-align: middle; line-height: 1.25;
+    }
+    .td-disc-col {
+      width: 115px; min-width: 115px; background: #fafafa;
+      padding: 4px 7px !important; vertical-align: middle;
+      border-bottom: 1px solid #efefef; border-right: 1px solid #e5e7eb;
+      text-align: center;
     }
     .td-detalhe {
       width: 345px; min-width: 345px; background: #f7f7f7;
       padding: 4px 8px !important; height: 30px; vertical-align: middle;
       border-bottom: 1px solid #efefef;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
     }
-    tr.gantt-row:hover .td-detalhe { background: #eef2ff; }
+    tr.gantt-row:hover .td-detalhe, tr.gantt-row:hover .td-disc-col { background: #eef2ff; }
     tr.gantt-row:hover .td-cell { background: #fafcff; }
     .td-detalhe.editing-row { background: #dbeafe !important; font-weight: 700; }
     .detalhe-texto { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
     .row-quick-tools { display: none; align-items: center; gap: 3px; flex-shrink: 0; }
     .td-detalhe:hover .row-quick-tools { display: inline-flex; }
+    .days-badge {
+      font-size: 9.5px; background: #e2e8f0; color: #1e293b;
+      padding: 1px 5px; border-radius: 4px; font-weight: 700; flex-shrink: 0;
+    }
+    .fds-badge {
+      font-size: 8.5px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      padding: 0px 4px; border-radius: 3px; font-weight: 700; flex-shrink: 0;
+    }
     .pred-badge {
       font-size: 9.5px; background: rgba(0,0,0,0.07); color: #334155;
       padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
     }
 
+    /* CÉLULAS SEMANAIS COM BARRAS PROPORCIONAIS E LABEL DE DIAS */
     .td-cell {
-      width: 26px; min-width: 26px; height: 30px; position: relative;
+      width: 28px; min-width: 28px; height: 30px; position: relative;
       border-right: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; background: #ffffff;
     }
     .bar-seg {
-      height: 18px; margin-top: 6px; margin-right: -1px;
-      position: relative; z-index: 2; box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+      position: absolute; top: 6px; height: 18px;
+      z-index: 2; box-shadow: 0 1px 1px rgba(0,0,0,0.08);
     }
-    .bar-seg.bar-start { border-top-left-radius: 3px; border-bottom-left-radius: 3px; margin-left: 1px; }
-    .bar-seg.bar-end { border-top-right-radius: 3px; border-bottom-right-radius: 3px; margin-right: 1px; }
+    .bar-seg.bar-start { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+    .bar-seg.bar-end { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+
+    .bar-days-label {
+      position: absolute; top: 8px; z-index: 5; pointer-events: none;
+      background: rgba(15, 23, 42, 0.76); color: #ffffff;
+      font-size: 8.5px; font-weight: 700; line-height: 13px;
+      padding: 0 4px; border-radius: 3px; white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
 
     .milestone-diamond {
-      width: 12px; height: 12px; margin: 9px auto 0;
-      transform: rotate(45deg); position: relative; z-index: 3;
+      position: absolute; top: 9px; width: 12px; height: 12px;
+      transform: rotate(45deg); z-index: 3;
       border: 1.5px solid #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.25);
     }
 
@@ -303,33 +361,24 @@
       position: relative; z-index: 4;
     }
 
-    /* MODO 2: TABELA EAP / WBS ANALÍTICA */
-    .eap-table {
-      width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px;
-    }
+    /* TABELA EAP */
+    .eap-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
     .eap-table th {
-      background: #1e293b; color: #ffffff; text-align: left; padding: 10px 12px;
-      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px;
+      background: #1e293b; color: #ffffff; text-align: left; padding: 9px 10px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
     }
-    .eap-table td {
-      padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle;
-    }
+    .eap-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     .eap-table tr:hover td { background: #f8fafc; }
     .fase-pill {
-      display: inline-block; padding: 3px 8px; border-radius: 99px; color: #fff;
-      font-weight: 700; font-size: 11px;
+      display: inline-block; padding: 2px 7px; border-radius: 99px; color: #fff;
+      font-weight: 700; font-size: 10.5px;
     }
-    .crit-pill {
-      display: inline-block; padding: 2px 7px; border-radius: 4px;
-      font-size: 10.5px; font-weight: 700;
-    }
+    .crit-pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
 
-    /* MODO 3: QUADRO KANBAN POR FASES */
-    .kanban-board {
-      display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; padding-bottom: 10px; margin-top: 10px;
-    }
+    /* QUADRO KANBAN */
+    .kanban-board { display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; padding-bottom: 10px; margin-top: 10px; }
     .kanban-col {
-      min-width: 270px; max-width: 290px; background: #f8fafc;
+      min-width: 275px; max-width: 295px; background: #f8fafc;
       border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; flex-shrink: 0;
     }
     .kanban-col-header {
@@ -344,16 +393,11 @@
     }
     .kanban-card:hover { transform: translateY(-1px); border-color: #94a3b8; }
     .kanban-card-title { font-weight: 600; font-size: 12.5px; color: #0f172a; margin-bottom: 6px; }
-    .kanban-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; }
+    .kanban-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; gap: 4px; flex-wrap: wrap; }
 
-    /* RESUMO KPI CARDS */
-    .kpi-strip {
-      display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
-    }
-    .kpi-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
-      padding: 8px 14px; min-width: 140px;
-    }
+    /* KPI CARDS */
+    .kpi-strip { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .kpi-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 14px; min-width: 145px; }
     .kpi-label { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .kpi-value { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; }
 
@@ -364,46 +408,34 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #fff; width: 420px; max-width: 92vw; border-radius: 10px;
+      background: #fff; width: 450px; max-width: 94vw; border-radius: 10px;
       padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
-    .modal-title { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0 0 12px; }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--primary); margin: 0 0 10px; }
 
-    /* ESTILO DE IMPRESSÃO / PDF VETORIAL */
+    /* IMPRESSÃO */
     @media print {
       @page { size: A4 landscape; margin: 6mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { height: auto; overflow: visible; background: #ffffff; }
-      .topbar, .sidebar, .modal-backdrop, .row-quick-tools, .no-print { display: none !important; }
+      .topbar, .subbar, .sidebar, .modal-backdrop, .row-quick-tools, .no-print { display: none !important; }
       .workspace, .gantt-viewport { overflow: visible !important; padding: 0 !important; display: block !important; }
       .sheet-paper { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
     }
   </style>
 </head>
 <body>
-  <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
-    <div class="auth-card" id="authCard">
-      <div class="auth-icon" aria-hidden="true">🔐</div>
-      <h1 class="auth-title" id="authTitle">Cronograma Pro</h1>
-      <p class="auth-subtitle">Digite a senha para abrir o cronograma deste dispositivo.</p>
-      <form id="authForm" autocomplete="off">
-        <label for="authPassword">Senha de acesso</label>
-        <input id="authPassword" type="password" placeholder="Digite sua senha" autocomplete="current-password" required autofocus>
-        <button class="btn btn-primary" type="submit">Entrar no cronograma</button>
-        <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
-      </form>
-    </div>
-  </section>
 
-  <!-- BARRA SUPERIOR -->
+  <!-- BARRA SUPERIOR PRINCIPAL -->
   <header class="topbar">
     <div class="brand">
       <button class="btn btn-outline" style="padding:5px 8px;" onclick="alternarSidebar()" title="Mostrar/Ocultar painel lateral">☰</button>
       <span>📊 Cronograma Pro</span>
+      <span class="unit-badge" title="Cálculo de dias úteis/fim de semana com Gantt em Semanas">Dias ➔ Gantt Semanal</span>
       <span id="statusBadge" class="status-pill"></span>
     </div>
 
-    <!-- GERENCIADOR MULTI-PROJETOS -->
+    <!-- SELETOR DE PROJETOS -->
     <div class="project-switcher">
       <span style="font-size:12px; font-weight:700; color:#475569;">📁 Projeto:</span>
       <select id="seletorProjeto" onchange="trocarProjeto(this.value)"></select>
@@ -411,133 +443,199 @@
       <button class="btn btn-del-proj" id="btnDelProjeto" onclick="excluirProjetoAtual()" title="Excluir projeto atual">🗑️</button>
     </div>
 
-    <!-- FORMAS DE VISUALIZAÇÃO -->
+    <!-- MODOS DE VISUALIZAÇÃO -->
     <div class="view-modes">
-      <button class="view-btn active" id="viewBtnGantt" onclick="mudarVisualizacao('gantt')">📊 Gantt + Setas</button>
-      <button class="view-btn" id="viewBtnEap" onclick="mudarVisualizacao('eap')">📑 Tabela EAP</button>
-      <button class="view-btn" id="viewBtnKanban" onclick="mudarVisualizacao('kanban')">📌 Kanban Fases</button>
+      <button class="view-btn active" id="viewBtnGantt" onclick="mudarVisualizacao('gantt')">📊 Gantt (Semanas)</button>
+      <button class="view-btn" id="viewBtnEap" onclick="mudarVisualizacao('eap')">📑 Tabela EAP (Dias)</button>
+      <button class="view-btn" id="viewBtnKanban" onclick="mudarVisualizacao('kanban')">📌 Kanban</button>
     </div>
 
-    <!-- EXPORTAÇÃO E DOWNLOADS -->
+    <!-- EXPORTAÇÕES -->
     <div class="top-actions">
-      <button class="btn btn-outline" onclick="bloquearAplicacao()" title="Bloquear novamente o cronograma">🔒 Bloquear</button>
-      <button id="btnToggleSetas" class="btn btn-toggle-on" onclick="alternarSetas()" title="Exibir ou ocultar setas do MS Project">🔀 Setas: ON</button>
-      <button id="btnTopExcel" class="btn btn-excel" onclick="exportarExcel(false)" title="Baixar planilha Excel formatada com cores e fases">📊 Excel (.xlsx)</button>
-      <button id="btnTopPdf" class="btn btn-pdf" onclick="exportarPDFDireto()" title="Baixar arquivo PDF em Paisagem">📄 PDF</button>
+      <button id="btnTopExcel" class="btn btn-excel" onclick="exportarExcel(false)" title="Baixar planilha Excel (.xlsx)">📊 Excel</button>
+      <button id="btnTopPdf" class="btn btn-pdf" onclick="exportarPDFDireto()" title="Baixar PDF em Paisagem">📄 PDF</button>
 
       <div class="dropdown">
-        <button class="btn btn-export-menu" onclick="toggleMenuExport(event)">⬇️ Mais Formatos ▾</button>
+        <button class="btn btn-export-menu" onclick="toggleMenuExport(event)">⬇️ Mais ▾</button>
         <div class="dropdown-menu" id="menuExportacao">
           <div class="drop-section">Planilhas & Dados</div>
           <button class="drop-item req-proj" onclick="exportarExcel(false)">📊 Excel — Projeto Atual (.xlsx)</button>
           <button class="drop-item req-proj" onclick="exportarExcel(true)">📚 Excel — Todos os Projetos (.xlsx)</button>
-          <button class="drop-item req-proj" onclick="exportarCSV()">📑 Planilha Dados EAP (.csv)</button>
+          <button class="drop-item req-proj" onclick="exportarCSV()">📑 Dados EAP em Dias (.csv)</button>
 
           <div class="drop-divider"></div>
-          <div class="drop-section">Documentos & Apresentação</div>
+          <div class="drop-section">Documentos & Imagem</div>
           <button class="drop-item req-proj" onclick="exportarPDFDireto()">📄 Download PDF Paisagem (.pdf)</button>
           <button class="drop-item req-proj" onclick="imprimirVetorial()">🖨️ Imprimir / PDF Vetorial Nítido</button>
           <button class="drop-item req-proj" onclick="exportarPNG()">🖼️ Imagem Alta Resolução (.png)</button>
 
           <div class="drop-divider"></div>
-          <div class="drop-section">Portabilidade / Backup</div>
+          <div class="drop-section">Backup & Portabilidade</div>
           <button class="drop-item req-proj" onclick="exportarJSON()">💾 Salvar Backup Completo (.json)</button>
-          <button class="drop-item" onclick="acionarImportacaoJSON()">📂 Carregar Arquivo Backup (.json)</button>
+          <button class="drop-item" onclick="acionarImportacaoJSON()">📂 Carregar Backup (.json)</button>
         </div>
       </div>
       <input type="file" id="inputImportJSON" accept=".json" style="display:none" onchange="importarJSON(event)">
     </div>
   </header>
 
-  <!-- ÁREA PRINCIPAL -->
+  <!-- SUB-BARRA DE OPÇÕES VISUAIS E SEPARAÇÃO POR DISCIPLINAS -->
+  <div class="subbar" id="subbarControles">
+    <div class="subbar-group">
+      <div class="ctrl-inline">
+        <span>🗂️ Separar por:</span>
+        <select id="selAgruparPor" onchange="alterarOpcaoVisual('agruparPor', this.value)">
+          <option value="fase">Fase (1..∞)</option>
+          <option value="disciplina">Disciplina</option>
+          <option value="fase_disciplina">Fase + Disciplina</option>
+        </select>
+      </div>
+
+      <div class="ctrl-inline">
+        <span>🛠️ Filtrar Disciplina:</span>
+        <select id="selFiltroDisciplina" onchange="alterarFiltroDisciplina(this.value)">
+          <option value="TODAS">Todas as Disciplinas</option>
+        </select>
+      </div>
+
+      <div class="ctrl-inline">
+        <span>🎨 Cor das Barras:</span>
+        <select id="selCorPor" onchange="alterarOpcaoVisual('corPor', this.value)">
+          <option value="disciplina">Pela Disciplina</option>
+          <option value="fase">Pela Fase</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subbar-group">
+      <button id="btnToggleMes" class="btn btn-toggle-on" onclick="alternarMostrarMes()" title="Exibir ou ocultar linha de Meses e Trimestres no Gantt">🗓️ Mês: ON</button>
+      <button id="btnToggleDiasGantt" class="btn btn-toggle-on" onclick="alternarMostrarDiasGantt()" title="Exibir ou ocultar a quantidade de dias nas barras do gráfico Gantt">🔢 Dias no Gantt: ON</button>
+      <button id="btnToggleSetas" class="btn btn-toggle-on" onclick="alternarSetas()" title="Exibir ou ocultar setas de dependência">🔀 Setas: ON</button>
+    </div>
+  </div>
+
+  <!-- ÁREA DE TRABALHO -->
   <div class="workspace">
 
-    <!-- PAINEL LATERAL ESQUERDO -->
+    <!-- PAINEL LATERAL -->
     <aside class="sidebar" id="painelLateral">
-      <!-- Bloqueio amigável enquanto não há projeto criado -->
       <div class="sidebar-empty-lock" id="sidebarLock">
         <div style="font-size:28px; margin-bottom:8px;">📁</div>
         <div style="font-weight:700; font-size:14px; color:#0f172a; margin-bottom:6px;">Nenhum projeto aberto</div>
         <div style="font-size:12px; color:#64748b; line-height:1.45; margin-bottom:14px;">
-          Crie um novo projeto em branco para habilitar o cadastro de fases, atividades e predecessoras.
+          Crie um projeto para planejar atividades por <b>disciplina</b> e <b>fases infinitas</b>, controlando dias úteis/fins de semana com gráfico Gantt em <b>semanas</b>.
         </div>
         <button class="btn btn-new-proj" onclick="abrirModalNovoProjeto()">➕ Criar Primeiro Projeto</button>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" id="tabBtnForm" onclick="abrirAba('Form')">➕ Atividade</button>
-        <button class="tab-btn" id="tabBtnLista" onclick="abrirAba('Lista')">📋 Ordem / Lista</button>
-        <button class="tab-btn" id="tabBtnConfig" onclick="abrirAba('Config')">⚙️ Cabeçalho</button>
+        <button class="tab-btn" id="tabBtnDisc" onclick="abrirAba('Disc')">🛠️ Disciplinas</button>
+        <button class="tab-btn" id="tabBtnLista" onclick="abrirAba('Lista')">📋 Lista</button>
+        <button class="tab-btn" id="tabBtnConfig" onclick="abrirAba('Config')">⚙️ Config</button>
       </div>
 
-      <!-- ABA 1: CADASTRO / EDIÇÃO E POSICIONAMENTO -->
+      <!-- ABA 1: CADASTRO / EDIÇÃO DE ATIVIDADE -->
       <div class="tab-content active" id="tabForm">
         <div style="font-weight:700; color:#005493; margin-bottom:6px;" id="formTitulo">Nova Atividade</div>
         <div id="bannerInsercao" class="insert-banner"></div>
         <input type="hidden" id="idEdicao" value="">
 
         <div class="row">
-          <div style="flex: 0 0 88px;">
-            <label>Nº da Fase</label>
-            <select id="faseNum" onchange="aoMudarFaseFormulario()">
-              <option value="1">Fase 1</option>
-              <option value="2">Fase 2</option>
-              <option value="3">Fase 3</option>
-              <option value="4">Fase 4</option>
-              <option value="5">Fase 5</option>
-            </select>
+          <div style="flex: 0 0 128px;">
+            <label>Nº da Fase (1..∞)</label>
+            <div class="phase-stepper">
+              <button type="button" class="step-btn" onclick="ajustarFaseStepper(-1)" title="Fase anterior">−</button>
+              <input type="number" id="faseNum" min="1" step="1" value="1" oninput="aoMudarFaseFormulario()">
+              <button type="button" class="step-btn" onclick="ajustarFaseStepper(1)" title="Próxima fase">+</button>
+            </div>
           </div>
           <div>
             <label>Nome da Fase</label>
-            <input type="text" id="faseNome" placeholder="Ex: Planejamento">
+            <input type="text" id="faseNome" placeholder="Ex: Engenharia / Montagem">
           </div>
         </div>
 
-        <label>Posição na Lista (Cascateamento Automático)</label>
+        <label>Disciplina</label>
+        <select id="disciplinaId"></select>
+
+        <label>Posição na Fase (Cascateamento Automático)</label>
         <select id="posicaoAlvo"></select>
-        <div class="hint">Inserir entre tarefas renumera os IDs seguintes e atualiza todas as predecessoras sem perder rastreabilidade.</div>
 
         <label>Descrição da Atividade / Detalhe</label>
-        <input type="text" id="nome" placeholder="Ex: Levantamento de requisitos">
+        <input type="text" id="nome" placeholder="Ex: Montagem de painel elétrico principal">
 
         <div class="row">
           <div>
-            <label>Início (Data)</label>
-            <input type="date" id="inicioData" required>
+            <label>Início Manual (Dia)</label>
+            <input type="number" id="inicioManual" value="1" min="1" oninput="atualizarPreviewConversao()">
           </div>
           <div>
-            <label>Duração (dias; 0 = Marco ◆)</label>
-            <input type="number" id="duracaoDias" value="2" min="0" step="1">
+            <label>Duração Trabalhada (Dias)</label>
+            <input type="number" id="duracao" value="5" min="0" oninput="atualizarPreviewConversao()">
           </div>
         </div>
+        <div class="hint" style="margin-top:2px;">Use <b>0</b> em Duração para criar um Marco (◆).</div>
+
+        <label>Trabalho no Fim de Semana (Nesta Atividade)</label>
+        <select id="regimeAtiv" onchange="atualizarPreviewConversao()">
+          <option value="padrao">Seguir padrão do projeto</option>
+          <option value="5">Não trabalha Fim de Semana (Seg a Sex — 5d)</option>
+          <option value="6">Trabalha Sábado (Seg a Sáb — 6d)</option>
+          <option value="7">Trabalha Sáb e Dom (Dias corridos — 7d)</option>
+        </select>
 
         <div class="row">
           <div>
             <label>Predecessoras (IDs)</label>
-            <input type="text" id="predecessorasStr" placeholder="Ex: 1 ou 1, 2">
+            <input type="text" id="predecessorasStr" placeholder="Ex: 1 ou 1, 3" oninput="atualizarPreviewConversao()">
           </div>
           <div>
-            <label>Deslocamento (dias)</label>
-            <input type="number" id="deslocamentoDias" value="0" step="1">
+            <label>Deslocamento (Dias)</label>
+            <input type="number" id="deslocamento" value="0" oninput="atualizarPreviewConversao()">
           </div>
         </div>
-        <div class="hint">Use datas reais, duração em dias corridos e deslocamento negativo para paralelismo. Fins de semana são exibidos e contabilizados.</div>
+
+        <div id="previewConversaoSem" class="week-preview-pill"></div>
 
         <button class="btn btn-primary" id="btnSalvarAtiv" onclick="salvarAtividade()">Salvar Atividade</button>
         <button class="btn btn-outline" id="btnCancelarEdicao" style="display:none; width:100%; justify-content:center; margin-top:6px;" onclick="limparFormulario()">Cancelar</button>
         <button class="btn" id="btnExcluirDireto" style="display:none; width:100%; justify-content:center; margin-top:6px; background:#fee2e2; color:#b91c1c;" onclick="excluirEmEdicao()">Excluir Esta Atividade</button>
       </div>
 
-      <!-- ABA 2: LISTA COM MOVIMENTAÇÃO ▲ ▼ e INSERÇÃO + -->
+      <!-- ABA 2: GESTÃO DE DISCIPLINAS DO PROJETO -->
+      <div class="tab-content" id="tabDisc">
+        <div style="font-weight:700; color:#005493; margin-bottom:4px;">🛠️ Disciplinas do Projeto</div>
+        <div class="hint" style="margin-bottom:10px;">
+          Edite a <b>cor</b> ou o <b>nome</b> diretamente abaixo, remova disciplinas não utilizadas ou cadastre novas especialidades para este projeto.
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:12px;">
+          <label style="margin-top:0;">Cadastrar Nova Disciplina</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="color" id="novaDiscCor" value="#0284c7" class="disc-color-input" title="Escolher cor">
+            <input type="text" id="novaDiscNome" placeholder="Ex: Instrumentação, Pintura..." style="flex:1;">
+            <button class="btn btn-new-proj" onclick="adicionarDisciplina()">➕</button>
+          </div>
+        </div>
+
+        <div id="listaDisciplinasEditor"></div>
+
+        <button class="btn btn-outline" style="width:100%; justify-content:center; margin-top:10px;" onclick="restaurarDisciplinasPadrao()">
+          🔄 Restaurar Disciplinas Padrão Faltantes
+        </button>
+      </div>
+
+      <!-- ABA 3: LISTA DE ATIVIDADES -->
       <div class="tab-content" id="tabLista">
-        <div class="hint" style="margin-bottom:8px;">Use <b>▲ / ▼</b> para reordenar ou <b>+</b> para inserir uma atividade esquecida exatamente abaixo de outra:</div>
+        <div class="hint" style="margin-bottom:8px;">Use <b>▲ / ▼</b> para reordenar dentro da fase ou <b>+</b> para inserir uma atividade abaixo de outra:</div>
         <div id="listaAtividades"></div>
       </div>
 
-      <!-- ABA 3: CONFIGURAÇÕES DO PROJETO ATIVO -->
+      <!-- ABA 4: CONFIGURAÇÕES DO PROJETO -->
       <div class="tab-content" id="tabConfig">
         <label>Título do Projeto</label>
-        <input type="text" id="cfgTitulo" placeholder="Ex: Meu Projeto">
+        <input type="text" id="cfgTitulo" placeholder="Ex: Implantação Linha Robotizada">
 
         <label>Gerente do Projeto</label>
         <input type="text" id="cfgGerente" placeholder="Ex: Nome do Responsável">
@@ -547,28 +645,69 @@
 
         <div class="row">
           <div>
-            <label>Data de referência</label>
+            <label>Data Base</label>
             <input type="text" id="cfgData" placeholder="dd/mm/aaaa">
           </div>
           <div>
-            <label>Data inicial do projeto</label>
-            <input type="date" id="cfgDataInicio">
+            <label>Dia 1 cai em qual dia?</label>
+            <select id="cfgDiaSemanaInicio">
+              <option value="0">Segunda-feira (Padrão)</option>
+              <option value="1">Terça-feira</option>
+              <option value="2">Quarta-feira</option>
+              <option value="3">Quinta-feira</option>
+              <option value="4">Sexta-feira</option>
+              <option value="5">Sábado</option>
+              <option value="6">Domingo</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Calendário Padrão do Projeto (Fim de Semana)</label>
+        <select id="cfgRegimePadrao">
+          <option value="5">Seg a Sex — 5 dias úteis (Não conta Fim de Semana)</option>
+          <option value="6">Seg a Sáb — 6 dias trabalhados (Trabalha Sábado)</option>
+          <option value="7">Seg a Dom — 7 dias corridos (Trabalha Fim de Semana)</option>
+        </select>
+        <div class="hint">Cada atividade pode seguir este padrão ou ter sua própria regra de fim de semana, mantendo o gráfico Gantt sempre em <b>Semanas</b>.</div>
+
+        <div class="row">
+          <div>
+            <label>Mostrar Mês no Gantt?</label>
+            <select id="cfgMostrarMes">
+              <option value="sim">Sim (Trimestre + Mês + Semanas)</option>
+              <option value="nao">Não (Apenas Semanas S1..SN)</option>
+            </select>
+          </div>
+          <div>
+            <label>Mostrar Dias no Gantt?</label>
+            <select id="cfgMostrarDiasGantt">
+              <option value="sim">Sim (Exibir dias nas barras)</option>
+              <option value="nao">Não (Ocultar dias no gráfico)</option>
+            </select>
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label>Dias visíveis na grade</label>
-            <input type="number" id="cfgTotalDias" min="7" max="730" value="120">
+            <label>Mês Inicial</label>
+            <select id="cfgMesInicial">
+              <option value="1">JAN</option><option value="2">FEV</option><option value="3">MAR</option>
+              <option value="4">ABR</option><option value="5">MAI</option><option value="6">JUN</option>
+              <option value="7">JUL</option><option value="8">AGO</option><option value="9">SET</option>
+              <option value="10">OUT</option><option value="11">NOV</option><option value="12">DEZ</option>
+            </select>
           </div>
           <div>
-            <label>Calendário</label>
-            <input type="text" value="Dias corridos" disabled>
+            <label>Total de Meses (x4 sem.)</label>
+            <input type="number" id="cfgTotalMeses" min="1" max="48" value="12">
           </div>
         </div>
-        <div class="hint">A grade mostra cada dia, incluindo fins de semana. O prazo final é calculado automaticamente pelas atividades.</div>
 
-        <button class="btn btn-primary" onclick="salvarConfig()">Aplicar Cabeçalho</button>
+        <label>Semana Fim do Projeto (0 = Automático)</label>
+        <input type="number" id="cfgSemanaFim" min="0" value="0">
+        <div class="hint">Deixe <b>0</b> para posicionar a barra vertical "FIM DO PROJETO" automaticamente após a última semana ativa.</div>
+
+        <button class="btn btn-primary" onclick="salvarConfig()">Aplicar Configurações</button>
       </div>
     </aside>
 
@@ -578,14 +717,14 @@
     </main>
   </div>
 
-  <!-- MODAL PARA CRIAR NOVO PROJETO -->
+  <!-- MODAL NOVO PROJETO -->
   <div class="modal-backdrop" id="modalNovoProj">
     <div class="modal-card">
       <h3 class="modal-title">📁 Criar Novo Projeto</h3>
-      <div class="hint" style="margin-bottom:8px;">Configure os dados iniciais do cronograma. Você poderá alterá-los a qualquer momento na aba Cabeçalho.</div>
+      <div class="hint" style="margin-bottom:8px;">Inclui disciplinas editáveis, fases ilimitadas e calendário de dias úteis com Gantt em semanas.</div>
 
       <label>Título do Projeto *</label>
-      <input type="text" id="novoProjTitulo" placeholder="Ex: Planejamento Anual">
+      <input type="text" id="novoProjTitulo" placeholder="Ex: Célula Robotizada de Solda">
 
       <div class="row">
         <div>
@@ -598,23 +737,44 @@
         </div>
       </div>
 
+      <label>Calendário Padrão (Fim de Semana)</label>
+      <select id="novoProjRegime">
+        <option value="5">Seg a Sex — 5 dias úteis (Sem Fim de Semana)</option>
+        <option value="6">Seg a Sáb — 6 dias (Trabalha Sábado)</option>
+        <option value="7">Seg a Dom — 7 dias corridos (Com Fim de Semana)</option>
+      </select>
+
       <div class="row">
         <div>
-          <label>Data inicial</label>
-          <input type="date" id="novoProjDataInicio">
+          <label>Mostrar Mês no Gantt?</label>
+          <select id="novoProjMostrarMes">
+            <option value="sim">Sim (Mês + Semanas)</option>
+            <option value="nao">Não (Só Semanas S1..SN)</option>
+          </select>
         </div>
         <div>
-          <label>Dias visíveis na grade</label>
-          <input type="number" id="novoProjTotalDias" min="7" max="730" value="120">
+          <label>Mês Inicial</label>
+          <select id="novoProjMesInicial">
+            <option value="1">JAN</option><option value="2">FEV</option><option value="3">MAR</option>
+            <option value="4">ABR</option><option value="5">MAI</option><option value="6">JUN</option>
+            <option value="7">JUL</option><option value="8">AGO</option><option value="9">SET</option>
+            <option value="10">OUT</option><option value="11">NOV</option><option value="12">DEZ</option>
+          </select>
         </div>
       </div>
 
-      <div id="wrapModoEstrutura">
-        <label>Estrutura Inicial</label>
-        <select id="novoProjModo">
-          <option value="branco">Projeto em branco (começar do zero)</option>
-          <option value="duplicar" id="optDuplicarAtual">Duplicar atividades do projeto atual</option>
-        </select>
+      <div class="row">
+        <div>
+          <label>Duração da Grade (Meses)</label>
+          <input type="number" id="novoProjTotalMeses" min="1" max="48" value="12">
+        </div>
+        <div id="wrapModoEstrutura">
+          <label>Estrutura Inicial</label>
+          <select id="novoProjModo">
+            <option value="branco">Em branco (com 8 disciplinas)</option>
+            <option value="duplicar">Duplicar projeto atual</option>
+          </select>
+        </div>
       </div>
 
       <div class="row" style="margin-top:16px;">
@@ -626,28 +786,22 @@
 
   <script>
     /* =========================================================================
-     * CONSTANTES VISUAIS E ESTADO INICIAL ZERADO (DEFAULT SEM PROJETO)
+     * CONSTANTES, DISCIPLINAS PADRÃO E GERADOR DE CORES PARA FASES INFINITAS
      * ========================================================================= */
-    const STORAGE_KEY = 'cronograma_pro_clean_v1';
-    const AUTH_SESSION_KEY = 'cronograma_pro_authenticated_v1';
-    const AUTH_PASSWORD_HASH = 'dced817a93ae41180b8bc222ddddd850271449c4caefa91bf47049269aeddf88';
-    async function gerarHashTexto(texto) {
-      const dados = new TextEncoder().encode(texto);
-      const buffer = await crypto.subtle.digest('SHA-256', dados);
-      return [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    function liberarAplicacao() { document.getElementById('authGate').classList.add('hidden'); document.getElementById('authPassword').value=''; sessionStorage.setItem(AUTH_SESSION_KEY,'1'); }
-    function bloquearAplicacao() { sessionStorage.removeItem(AUTH_SESSION_KEY); document.getElementById('authGate').classList.remove('hidden'); setTimeout(()=>document.getElementById('authPassword').focus(),0); }
-    async function validarAcesso(event) {
-      event.preventDefault(); const campo=document.getElementById('authPassword'); const erro=document.getElementById('authError'); const card=document.getElementById('authCard');
-      if (await gerarHashTexto(campo.value) === AUTH_PASSWORD_HASH) { erro.textContent=''; liberarAplicacao(); }
-      else { erro.textContent='Senha incorreta. Tente novamente.'; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); campo.select(); }
-    }
-    document.getElementById('authForm').addEventListener('submit', validarAcesso);
-    if (sessionStorage.getItem(AUTH_SESSION_KEY)==='1') liberarAplicacao();
+    const STORAGE_KEY = 'cronograma_pro_clean_dias_v1';
 
+    const DISCIPLINAS_PADRAO = [
+      { id: 'disc_eletrica',    nome: 'Elétrica',     cor: '#d97706' },
+      { id: 'disc_mecanica',    nome: 'Mecânica',     cor: '#0284c7' },
+      { id: 'disc_suprimentos', nome: 'Suprimentos',  cor: '#7c3aed' },
+      { id: 'disc_caldeiraria', nome: 'Caldeiraria',  cor: '#475569' },
+      { id: 'disc_solda',       nome: 'Solda',        cor: '#dc2626' },
+      { id: 'disc_civil',       nome: 'Civil',        cor: '#16a34a' },
+      { id: 'disc_automacao',   nome: 'Automação',    cor: '#0d9488' },
+      { id: 'disc_robotista',   nome: 'Robotista',    cor: '#db2777' }
+    ];
 
-    const PALETA_FASES = {
+    const PALETA_FASES_BASE = {
       1: { faseBg: '#005493', barraBg: '#0070c0', textoCor: '#005493', hexFase: '005493', hexBarra: '0070C0' },
       2: { faseBg: '#3d707a', barraBg: '#45818e', textoCor: '#3d707a', hexFase: '3D707A', hexBarra: '45818E' },
       3: { faseBg: '#bd5822', barraBg: '#d96b27', textoCor: '#bd5822', hexFase: 'BD5822', hexBarra: 'D96B27' },
@@ -656,21 +810,164 @@
     };
 
     const MESES_NOMES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+    const DIAS_SEMANA_CURTO = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
     let db = { projIdAtivo: '', projetos: [] };
-    let modoVisualizacao = 'gantt'; // 'gantt' | 'eap' | 'kanban'
+    let modoVisualizacao = 'gantt';
     let mostrarSetas = true;
+    let filtroDisciplinaAtual = 'TODAS';
+
+    function hslParaHex(h, s, l) {
+      s /= 100; l /= 100;
+      const k = n => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      const toHex = x => Math.round(255 * x).toString(16).padStart(2, '0');
+      return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+    }
+
+    function limparHex6(corHex, fallback = '005493') {
+      const limpo = String(corHex || '').replace('#', '').trim().toUpperCase();
+      return /^[0-9A-F]{6}$/.test(limpo) ? limpo : fallback;
+    }
+
+    /**
+     * Suporta FASES INFINITAS (1, 2, ..., 100, 500...) gerando cores harmônicas determinísticas
+     */
+    function obterCorFase(num) {
+      const n = Math.max(1, Math.round(Number(num) || 1));
+      if (PALETA_FASES_BASE[n]) return PALETA_FASES_BASE[n];
+      const hue = Math.round(((n - 1) * 137.508) % 360);
+      const faseBg = hslParaHex(hue, 62, 33);
+      const barraBg = hslParaHex(hue, 68, 43);
+      return {
+        faseBg,
+        barraBg,
+        textoCor: faseBg,
+        hexFase: limparHex6(faseBg),
+        hexBarra: limparHex6(barraBg)
+      };
+    }
+
+    function obterDisciplinaPorId(p, discId) {
+      if (!p || !Array.isArray(p.disciplinas) || !discId) return null;
+      return p.disciplinas.find(d => d.id === discId) || null;
+    }
+
+    function obterCorVisualAtividade(p, ativ) {
+      const corFase = obterCorFase(ativ.faseNum);
+      const disc = obterDisciplinaPorId(p, ativ.disciplinaId);
+      if ((p.corPor || 'disciplina') === 'disciplina' && disc) {
+        const hexD = limparHex6(disc.cor, corFase.hexBarra);
+        return {
+          barraBg: '#' + hexD,
+          hexBarra: hexD,
+          faseBg: corFase.faseBg,
+          hexFase: corFase.hexFase,
+          textoCor: corFase.textoCor
+        };
+      }
+      return corFase;
+    }
 
     function dataHojeFormatada() {
       const d = new Date();
-      const dia = String(d.getDate()).padStart(2, '0');
-      const mes = String(d.getMonth() + 1).padStart(2, '0');
-      return `${dia}/${mes}/${d.getFullYear()}`;
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     }
 
     /* =========================================================================
-     * PERSISTÊNCIA LOCAL (LOCALSTORAGE) — INICIA LIMPO SEM NENHUM PROJETO
+     * MOTOR DE CALENDÁRIO: DIAS ÚTEIS vs FIM DE SEMANA -> SEMANAS DO GANTT
+     * Cada semana do Gantt equivale a 7 dias corridos (Semana 1 = Dias 1..7, etc.)
      * ========================================================================= */
+    function obterDiaDaSemana(diaCorrido, offsetIni = 0) {
+      return (((diaCorrido - 1 + offsetIni) % 7) + 7) % 7; // 0=Seg .. 4=Sex, 5=Sáb, 6=Dom
+    }
+
+    function ehDiaTrabalhado(diaCorrido, regime, offsetIni = 0) {
+      const r = Number(regime) || 5;
+      if (r >= 7) return true;
+      const dow = obterDiaDaSemana(diaCorrido, offsetIni);
+      if (r === 6) return dow <= 5; // Seg..Sáb
+      return dow <= 4;              // Seg..Sex
+    }
+
+    function avancarParaDiaTrabalhado(diaCorrido, regime, offsetIni = 0) {
+      let d = Math.max(1, Math.round(diaCorrido));
+      while (!ehDiaTrabalhado(d, regime, offsetIni)) d++;
+      return d;
+    }
+
+    function aplicarDeslocamentoDiasTrabalhados(diaBase, deslocamento, regime, offsetIni = 0) {
+      let d = avancarParaDiaTrabalhado(diaBase, regime, offsetIni);
+      let lag = Math.round(Number(deslocamento) || 0);
+      while (lag > 0) {
+        d++;
+        if (ehDiaTrabalhado(d, regime, offsetIni)) lag--;
+      }
+      while (lag < 0 && d > 1) {
+        d--;
+        if (ehDiaTrabalhado(d, regime, offsetIni)) lag++;
+      }
+      return avancarParaDiaTrabalhado(Math.max(1, d), regime, offsetIni);
+    }
+
+    function calcularIntervaloAtividade(diaInicioDesejado, duracao, regime, offsetIni = 0) {
+      const ini = avancarParaDiaTrabalhado(diaInicioDesejado, regime, offsetIni);
+      const dur = Math.max(0, Math.round(Number(duracao) || 0));
+      if (dur === 0) {
+        return { inicioCorrido: ini, fimCorrido: ini };
+      }
+      let restantes = dur - 1;
+      let fim = ini;
+      while (restantes > 0) {
+        fim++;
+        if (ehDiaTrabalhado(fim, regime, offsetIni)) restantes--;
+      }
+      return { inicioCorrido: ini, fimCorrido: fim };
+    }
+
+    function diaCorridoParaSemanaGantt(diaCorrido) {
+      return Math.floor((Math.max(1, diaCorrido) - 1) / 7) + 1;
+    }
+
+    function obterRegimeEfetivoAtividade(p, ativ) {
+      if (ativ && ativ.regimeAtiv && ativ.regimeAtiv !== 'padrao') {
+        const r = Number(ativ.regimeAtiv);
+        if ([5, 6, 7].includes(r)) return r;
+      }
+      const rp = Number(p && p.regimePadrao);
+      return [5, 6, 7].includes(rp) ? rp : 5;
+    }
+
+    /* =========================================================================
+     * PERSISTÊNCIA E MIGRAÇÃO AUTOMÁTICA DE PROJETOS EXISTENTES
+     * ========================================================================= */
+    function garantirCamposProjeto(p) {
+      if (!Array.isArray(p.disciplinas)) {
+        p.disciplinas = JSON.parse(JSON.stringify(DISCIPLINAS_PADRAO));
+      }
+      if (p.regimePadrao === undefined) {
+        p.regimePadrao = Number(p.diasPorSemana) === 5 ? 5 : (Number(p.diasPorSemana) === 7 ? 7 : 5);
+      }
+      if (p.diaSemanaInicio === undefined) p.diaSemanaInicio = 0;
+      if (p.mostrarMes === undefined) p.mostrarMes = true;
+      if (p.mostrarDiasGantt === undefined) p.mostrarDiasGantt = true;
+      if (!p.agruparPor) p.agruparPor = 'fase';
+      if (!p.corPor) p.corPor = 'disciplina';
+      if (p.semanaFimProjeto === undefined) {
+        if (p.diaFimProjeto && Number(p.diaFimProjeto) > 0) {
+          p.semanaFimProjeto = diaCorridoParaSemanaGantt(Number(p.diaFimProjeto));
+        } else {
+          p.semanaFimProjeto = 0;
+        }
+      }
+      if (!Array.isArray(p.atividades)) p.atividades = [];
+      p.atividades.forEach(a => {
+        if (a.disciplinaId === undefined) a.disciplinaId = '';
+        if (!a.regimeAtiv) a.regimeAtiv = 'padrao';
+      });
+    }
+
     function inicializarBancoLocal() {
       try {
         const salvo = localStorage.getItem(STORAGE_KEY);
@@ -678,7 +975,10 @@
           const parsed = JSON.parse(salvo);
           if (parsed && Array.isArray(parsed.projetos)) {
             db = parsed;
-            db.projetos.forEach(p => recalcularAtividadesProjeto(p, false));
+            db.projetos.forEach(p => {
+              garantirCamposProjeto(p);
+              recalcularAtividadesProjeto(p, false);
+            });
             if (db.projetos.length === 0) {
               db.projIdAtivo = '';
             } else if (!db.projetos.find(p => p.projId === db.projIdAtivo)) {
@@ -690,8 +990,6 @@
       } catch (e) {
         console.warn('Iniciando armazenamento limpo:', e);
       }
-
-      // Default totalmente limpo: nenhum projeto pré-carregado
       db = { projIdAtivo: '', projetos: [] };
       salvarBancoLocal();
     }
@@ -710,85 +1008,112 @@
     }
 
     /**
-     * Motor de cascateamento:
-     * 1. Ordena por fase preservando ordem interna das linhas
-     * 2. Se reindexar=true, renumera IDs 1..N e remapeia TODAS as predecessoras
-     * 3. Calcula início e fim em cascata respeitando múltiplas predecessoras e deslocamentos
+     * Recalcula cascateamento considerando dias úteis / fim de semana por atividade
+     * e projeta o resultado nas semanas reais de 7 dias do gráfico Gantt.
      */
-    function dataISOHoje() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    function dataISOValida(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
-    function adicionarDias(data, dias) {
-      const d = new Date(`${data}T00:00:00`); d.setDate(d.getDate() + Number(dias || 0));
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    function diferencaDias(inicio, fim) {
-      return Math.round((new Date(`${fim}T00:00:00`) - new Date(`${inicio}T00:00:00`)) / 86400000);
-    }
-    function formatarDataCurta(data) {
-      if (!dataISOValida(data)) return '—';
-      const [a,m,d] = data.split('-'); return `${d}/${m}/${a}`;
-    }
-    function dataBaseProjeto(projeto) {
-      if (dataISOValida(projeto.dataInicio)) return projeto.dataInicio;
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(projeto.dataProjeto || '')) {
-        const [d,m,a] = projeto.dataProjeto.split('/'); return `${a}-${m}-${d}`;
-      }
-      return dataISOHoje();
-    }
-
     function recalcularAtividadesProjeto(projeto, reindexar) {
       if (!projeto) return;
+      garantirCamposProjeto(projeto);
+      const offsetIni = Number(projeto.diaSemanaInicio) || 0;
       const lista = projeto.atividades || [];
-      const base = dataBaseProjeto(projeto);
-      projeto.dataInicio = base;
+
       lista.forEach((item, idx) => {
         item._ordem = idx;
         if (!item.oldId) item.oldId = String(item.id);
       });
+
       lista.sort((a, b) => (Number(a.faseNum) - Number(b.faseNum)) || (a._ordem - b._ordem));
+
       if (reindexar) {
         const mapaOldNew = {};
-        lista.forEach((a, idx) => { const novoId = String(idx + 1); if (a.oldId) mapaOldNew[String(a.oldId)] = novoId; a.id = novoId; });
+        lista.forEach((a, idx) => {
+          const novoId = String(idx + 1);
+          if (a.oldId) mapaOldNew[String(a.oldId)] = novoId;
+          a.id = novoId;
+        });
+
         lista.forEach(a => {
-          const tokens = String(a.predecessorasStr || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
-          a.predecessorasStr = tokens.map(x => mapaOldNew[x]).filter(x => x && x !== String(a.id)).filter((x,i,ar)=>ar.indexOf(x)===i).join(', ');
+          if (!a.predecessorasStr) return;
+          const tokens = String(a.predecessorasStr).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+          const remapeados = [];
+          tokens.forEach(tok => {
+            const novo = mapaOldNew[tok];
+            if (novo && novo !== a.id && !remapeados.includes(novo)) {
+              remapeados.push(novo);
+            }
+          });
+          a.predecessorasStr = remapeados.join(', ');
         });
       }
+
       const mapa = {};
       lista.forEach(a => {
-        a.id = String(a.id); a.oldId = a.id; a.faseNum = Number(a.faseNum) || 1;
-        a.duracaoDias = Math.max(0, Number(a.duracaoDias ?? ((Number(a.duracao) || 0) * 7)) || 0);
-        a.deslocamentoDias = Number(a.deslocamentoDias ?? ((Number(a.deslocamento) || 0) * 7)) || 0;
-        a.inicioData = dataISOValida(a.inicioData) ? a.inicioData : adicionarDias(base, Math.max(0, (Number(a.inicioManual) || 1) - 1) * 7);
-        a.predecessorasStr = String(a.predecessorasStr || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).join(', ');
-        a.inicioCalc = Math.max(1, diferencaDias(base, a.inicioData) + 1);
-        a.fimCalc = a.duracaoDias > 0 ? a.inicioCalc + a.duracaoDias - 1 : a.inicioCalc;
-        a.inicioDataCalc = a.inicioData; a.fimDataCalc = adicionarDias(base, a.fimCalc - 1);
-        a.inicioManual = a.inicioCalc; a.duracao = Math.ceil(a.duracaoDias / 7); a.deslocamento = Math.round(a.deslocamentoDias / 7);
+        a.id = String(a.id);
+        a.oldId = a.id;
+        a.faseNum = Math.max(1, Math.round(Number(a.faseNum) || 1));
+        a.inicioManual = Math.max(1, Math.round(Number(a.inicioManual) || 1));
+        a.duracao = Math.max(0, Math.round(Number(a.duracao) || 0));
+        a.deslocamento = Math.round(Number(a.deslocamento) || 0);
+        a.regimeEfetivo = obterRegimeEfetivoAtividade(projeto, a);
+        a.predecessorasStr = String(a.predecessorasStr || '')
+          .split(/[,;]+/).map(s => s.trim()).filter(Boolean).join(', ');
+
+        const calc = calcularIntervaloAtividade(a.inicioManual, a.duracao, a.regimeEfetivo, offsetIni);
+        a.inicioCalc = calc.inicioCorrido;
+        a.fimCalc = calc.fimCorrido;
         mapa[a.id] = a;
       });
-      for (let iter = 0; iter < lista.length + 2; iter++) {
+
+      const maxIter = lista.length + 3;
+      for (let iter = 0; iter < maxIter; iter++) {
         let mudou = false;
         lista.forEach(a => {
-          const preds = a.predecessorasStr.split(',').map(x => x.trim()).filter(Boolean);
-          const maiorFim = preds.reduce((max, pid) => mapa[pid] && pid !== a.id ? Math.max(max, mapa[pid].fimCalc) : max, 0);
-          if (maiorFim) {
-            const novoIni = Math.max(1, maiorFim + 1 + a.deslocamentoDias);
-            const novoFim = a.duracaoDias > 0 ? novoIni + a.duracaoDias - 1 : novoIni;
-            if (novoIni !== a.inicioCalc || novoFim !== a.fimCalc) { a.inicioCalc = novoIni; a.fimCalc = novoFim; a.inicioDataCalc = adicionarDias(base, novoIni - 1); a.fimDataCalc = adicionarDias(base, novoFim - 1); mudou = true; }
+          if (!a.predecessorasStr) return;
+          const preds = a.predecessorasStr.split(',').map(s => s.trim()).filter(Boolean);
+          let maiorProxInicio = 0;
+          let achou = false;
+
+          preds.forEach(pid => {
+            if (mapa[pid] && pid !== a.id) {
+              achou = true;
+              const proxDiaBase = mapa[pid].duracao === 0 ? mapa[pid].fimCalc : (mapa[pid].fimCalc + 1);
+              if (proxDiaBase > maiorProxInicio) maiorProxInicio = proxDiaBase;
+            }
+          });
+
+          if (achou) {
+            const iniComLag = aplicarDeslocamentoDiasTrabalhados(maiorProxInicio, a.deslocamento, a.regimeEfetivo, offsetIni);
+            const calc = calcularIntervaloAtividade(iniComLag, a.duracao, a.regimeEfetivo, offsetIni);
+            if (calc.inicioCorrido !== a.inicioCalc || calc.fimCorrido !== a.fimCalc) {
+              a.inicioCalc = calc.inicioCorrido;
+              a.fimCalc = calc.fimCorrido;
+              mudou = true;
+            }
           }
         });
         if (!mudou) break;
       }
-      lista.forEach(a => delete a._ordem);
+
+      lista.forEach(a => {
+        a.semIniCalc = diaCorridoParaSemanaGantt(a.inicioCalc);
+        a.semFimCalc = diaCorridoParaSemanaGantt(a.fimCalc);
+        a.diasCorridosCalc = a.duracao === 0 ? 0 : (a.fimCalc - a.inicioCalc + 1);
+        delete a._ordem;
+      });
+
       projeto.atividades = lista;
     }
 
+    function calcularColunaSemanaFimProjeto(p, totalSemanas) {
+      const semCfg = Number(p.semanaFimProjeto) || 0;
+      if (semCfg > 0) return semCfg <= totalSemanas ? semCfg : 0;
+      if (!p.atividades || p.atividades.length === 0) return 0;
+      const maxSem = p.atividades.reduce((acc, a) => Math.max(acc, a.semFimCalc || 1), 1);
+      return (maxSem + 1 <= totalSemanas) ? (maxSem + 1) : 0;
+    }
+
     /* =========================================================================
-     * CONTROLES DE INTERFACE E NAVEGAÇÃO
+     * CONTROLES VISUAIS, TOGGLES E PREVIEW EM TEMPO REAL
      * ========================================================================= */
     function esc(texto) {
       return String(texto ?? '')
@@ -808,13 +1133,92 @@
       }
     }
 
+    function ajustarFaseStepper(delta) {
+      const inp = document.getElementById('faseNum');
+      const atual = Math.max(1, Math.round(Number(inp.value) || 1));
+      inp.value = Math.max(1, atual + delta);
+      aoMudarFaseFormulario();
+    }
+
+    function alternarMostrarMes() {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      p.mostrarMes = !p.mostrarMes;
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+    }
+
+    function alternarMostrarDiasGantt() {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      p.mostrarDiasGantt = !p.mostrarDiasGantt;
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+    }
+
+    function alterarOpcaoVisual(chave, valor) {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      p[chave] = valor;
+      salvarBancoLocal();
+      renderizarTelaPrincipal();
+    }
+
+    function alterarFiltroDisciplina(val) {
+      filtroDisciplinaAtual = val || 'TODAS';
+      renderizarTelaPrincipal();
+    }
+
+    function atualizarPreviewConversao() {
+      const box = document.getElementById('previewConversaoSem');
+      const p = obterProjetoAtivo();
+      if (!box || !p) return;
+
+      const offsetIni = Number(p.diaSemanaInicio) || 0;
+      const dur = Math.max(0, Math.round(Number(document.getElementById('duracao').value) || 0));
+      const regimeSel = document.getElementById('regimeAtiv').value;
+      const regime = regimeSel === 'padrao' ? (Number(p.regimePadrao) || 5) : Number(regimeSel);
+      const predsStr = document.getElementById('predecessorasStr').value.trim();
+      const lag = Math.round(Number(document.getElementById('deslocamento').value) || 0);
+      let iniBase = Math.max(1, Math.round(Number(document.getElementById('inicioManual').value) || 1));
+
+      if (predsStr) {
+        const tokens = predsStr.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        let maiorBase = 0;
+        tokens.forEach(tok => {
+          const found = p.atividades.find(x => String(x.id) === tok);
+          if (found) {
+            const b = found.duracao === 0 ? found.fimCalc : (found.fimCalc + 1);
+            if (b > maiorBase) maiorBase = b;
+          }
+        });
+        if (maiorBase > 0) {
+          iniBase = aplicarDeslocamentoDiasTrabalhados(maiorBase, lag, regime, offsetIni);
+        }
+      }
+
+      const calc = calcularIntervaloAtividade(iniBase, dur, regime, offsetIni);
+      const semIni = diaCorridoParaSemanaGantt(calc.inicioCorrido);
+      const semFim = diaCorridoParaSemanaGantt(calc.fimCorrido);
+      const dowIni = DIAS_SEMANA_CURTO[obterDiaDaSemana(calc.inicioCorrido, offsetIni)];
+      const dowFim = DIAS_SEMANA_CURTO[obterDiaDaSemana(calc.fimCorrido, offsetIni)];
+      const regTxt = regime === 5 ? 'Seg–Sex (sem FDS)' : (regime === 6 ? 'Seg–Sáb' : '7d corridos (com FDS)');
+
+      if (dur === 0) {
+        box.innerHTML = `◆ Marco no Dia ${calc.inicioCorrido} (${dowIni}) ➔ <b>Semana ${semIni}</b>`;
+      } else {
+        const txtSem = semIni === semFim ? `Semana ${semIni}` : `Semanas ${semIni} a ${semFim}`;
+        box.innerHTML = `🗓️ <b>${dur}d trab.</b> [${regTxt}]<br>Dia ${calc.inicioCorrido} (${dowIni}) ao Dia ${calc.fimCorrido} (${dowFim}) ➔ Gráfico: <b>${txtSem}</b>`;
+      }
+    }
+
     function alternarSidebar() {
       document.getElementById('painelLateral').classList.toggle('collapsed');
       setTimeout(() => requestAnimationFrame(desenharSetasMSProject), 230);
     }
 
     function abrirAba(nome) {
-      ['Form', 'Lista', 'Config'].forEach(aba => {
+      ['Form', 'Disc', 'Lista', 'Config'].forEach(aba => {
         document.getElementById('tab' + aba).classList.toggle('active', aba === nome);
         document.getElementById('tabBtn' + aba).classList.toggle('active', aba === nome);
       });
@@ -849,17 +1253,154 @@
       if (m) m.classList.remove('open');
     });
 
+    /* =========================================================================
+     * GESTÃO DE DISCIPLINAS (CADASTRAR, EDITAR NOME/COR, REMOVER)
+     * ========================================================================= */
+    function popularSelectsDisciplinas(p) {
+      const selForm = document.getElementById('disciplinaId');
+      const selFiltro = document.getElementById('selFiltroDisciplina');
+      const valorAtualForm = selForm.value;
+
+      if (!p) {
+        selForm.innerHTML = `<option value="">— Sem disciplina —</option>`;
+        selFiltro.innerHTML = `<option value="TODAS">Todas as Disciplinas</option>`;
+        return;
+      }
+
+      selForm.innerHTML = `<option value="">— Sem disciplina —</option>` +
+        p.disciplinas.map(d => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('');
+
+      if (valorAtualForm && p.disciplinas.some(d => d.id === valorAtualForm)) {
+        selForm.value = valorAtualForm;
+      }
+
+      if (filtroDisciplinaAtual !== 'TODAS' && filtroDisciplinaAtual !== 'SEM_DISC' &&
+          !p.disciplinas.some(d => d.id === filtroDisciplinaAtual)) {
+        filtroDisciplinaAtual = 'TODAS';
+      }
+
+      selFiltro.innerHTML =
+        `<option value="TODAS">Todas as Disciplinas</option>` +
+        p.disciplinas.map(d => `<option value="${esc(d.id)}" ${filtroDisciplinaAtual === d.id ? 'selected' : ''}>${esc(d.nome)}</option>`).join('') +
+        `<option value="SEM_DISC" ${filtroDisciplinaAtual === 'SEM_DISC' ? 'selected' : ''}>Sem Disciplina</option>`;
+    }
+
+    function renderizarEditorDisciplinas() {
+      const p = obterProjetoAtivo();
+      const box = document.getElementById('listaDisciplinasEditor');
+      if (!p) { box.innerHTML = ''; return; }
+
+      if (!p.disciplinas.length) {
+        box.innerHTML = `<div class="hint">Nenhuma disciplina cadastrada neste projeto.</div>`;
+        return;
+      }
+
+      box.innerHTML = p.disciplinas.map(d => {
+        const qtdUso = p.atividades.filter(a => a.disciplinaId === d.id).length;
+        return `
+          <div class="disc-item">
+            <input type="color" class="disc-color-input" value="${esc(d.cor)}"
+              onchange="atualizarDisciplina('${esc(d.id)}', 'cor', this.value)" title="Alterar cor">
+            <input type="text" class="disc-name-input" value="${esc(d.nome)}"
+              onchange="atualizarDisciplina('${esc(d.id)}', 'nome', this.value)" title="Editar nome da disciplina">
+            <span style="font-size:10.5px; color:#64748b; font-weight:700; min-width:24px; text-align:right;" title="Atividades vinculadas">${qtdUso}</span>
+            <button class="icon-btn del-btn" title="Remover disciplina do projeto" onclick="removerDisciplina('${esc(d.id)}')">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adicionarDisciplina() {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      const inpNome = document.getElementById('novaDiscNome');
+      const inpCor = document.getElementById('novaDiscCor');
+      const nome = inpNome.value.trim();
+      if (!nome) { alert('Informe o nome da nova disciplina.'); return; }
+
+      const nova = {
+        id: 'disc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        nome: nome,
+        cor: inpCor.value || '#0284c7'
+      };
+      p.disciplinas.push(nova);
+      inpNome.value = '';
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+      mostrarStatus(`Disciplina "${nome}" adicionada!`);
+    }
+
+    function atualizarDisciplina(discId, campo, valor) {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      const d = p.disciplinas.find(x => x.id === discId);
+      if (!d) return;
+      if (campo === 'nome') {
+        const limpo = valor.trim();
+        if (!limpo) { renderizarEditorDisciplinas(); return; }
+        d.nome = limpo;
+      } else if (campo === 'cor') {
+        d.cor = valor;
+      }
+      salvarBancoLocal();
+      popularSelectsDisciplinas(p);
+      renderizarListaLateral();
+      renderizarTelaPrincipal();
+      mostrarStatus('Disciplina atualizada!');
+    }
+
+    function removerDisciplina(discId) {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      const d = p.disciplinas.find(x => x.id === discId);
+      if (!d) return;
+      const emUso = p.atividades.filter(a => a.disciplinaId === discId).length;
+      const aviso = emUso > 0
+        ? `Remover a disciplina "${d.nome}"? As ${emUso} atividade(s) vinculadas ficarão como "Sem disciplina".`
+        : `Remover a disciplina "${d.nome}" deste projeto?`;
+      if (!confirm(aviso)) return;
+
+      p.disciplinas = p.disciplinas.filter(x => x.id !== discId);
+      p.atividades.forEach(a => { if (a.disciplinaId === discId) a.disciplinaId = ''; });
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+      mostrarStatus('Disciplina removida!');
+    }
+
+    function restaurarDisciplinasPadrao() {
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      let adicionadas = 0;
+      DISCIPLINAS_PADRAO.forEach(pad => {
+        const jaExiste = p.disciplinas.some(d => d.nome.toLowerCase() === pad.nome.toLowerCase());
+        if (!jaExiste) {
+          p.disciplinas.push(JSON.parse(JSON.stringify(pad)));
+          adicionadas++;
+        }
+      });
+      salvarBancoLocal();
+      atualizarInterfaceCompleta();
+      mostrarStatus(adicionadas > 0 ? `${adicionadas} disciplina(s) restaurada(s)!` : 'Todas as disciplinas padrão já estão presentes.');
+    }
+
+    /* =========================================================================
+     * SINCRONIZAÇÃO GERAL DA INTERFACE
+     * ========================================================================= */
     function atualizarInterfaceCompleta() {
       const p = obterProjetoAtivo();
       const temProj = Boolean(p);
 
-      // Estado de habilitação dos controles dependentes de projeto ativo
       const selProj = document.getElementById('seletorProjeto');
       selProj.disabled = !temProj;
       document.getElementById('btnDelProjeto').disabled = !temProj;
       document.getElementById('btnTopExcel').disabled = !temProj;
       document.getElementById('btnTopPdf').disabled = !temProj;
       document.getElementById('btnToggleSetas').disabled = !temProj;
+      document.getElementById('btnToggleMes').disabled = !temProj;
+      document.getElementById('btnToggleDiasGantt').disabled = !temProj;
+      document.getElementById('selAgruparPor').disabled = !temProj;
+      document.getElementById('selFiltroDisciplina').disabled = !temProj;
+      document.getElementById('selCorPor').disabled = !temProj;
       document.getElementById('viewBtnGantt').disabled = !temProj;
       document.getElementById('viewBtnEap').disabled = !temProj;
       document.getElementById('viewBtnKanban').disabled = !temProj;
@@ -869,27 +1410,44 @@
 
       if (!temProj) {
         selProj.innerHTML = `<option value="">— Nenhum projeto iniciado —</option>`;
-        document.getElementById('cfgTitulo').value = '';
-        document.getElementById('cfgGerente').value = '';
-        document.getElementById('cfgEmpresa').value = '';
-        document.getElementById('cfgData').value = '';
-        document.getElementById('listaAtividades').innerHTML = '';
+        popularSelectsDisciplinas(null);
         renderizarEstadoZeroProjetos();
         return;
       }
+
+      garantirCamposProjeto(p);
 
       selProj.innerHTML = db.projetos.map(proj =>
         `<option value="${esc(proj.projId)}" ${proj.projId === p.projId ? 'selected' : ''}>${esc(proj.titulo)}</option>`
       ).join('');
 
+      document.getElementById('selAgruparPor').value = p.agruparPor || 'fase';
+      document.getElementById('selCorPor').value = p.corPor || 'disciplina';
+
+      const btnMes = document.getElementById('btnToggleMes');
+      btnMes.textContent = p.mostrarMes ? '🗓️ Mês: ON' : '🗓️ Mês: OFF';
+      btnMes.className = p.mostrarMes ? 'btn btn-toggle-on' : 'btn btn-outline';
+
+      const btnDias = document.getElementById('btnToggleDiasGantt');
+      btnDias.textContent = p.mostrarDiasGantt ? '🔢 Dias no Gantt: ON' : '🔢 Dias no Gantt: OFF';
+      btnDias.className = p.mostrarDiasGantt ? 'btn btn-toggle-on' : 'btn btn-outline';
+
       document.getElementById('cfgTitulo').value = p.titulo || '';
       document.getElementById('cfgGerente').value = p.gerente || '';
       document.getElementById('cfgEmpresa').value = p.empresa || '';
       document.getElementById('cfgData').value = p.dataProjeto || '';
-      document.getElementById('cfgDataInicio').value = dataBaseProjeto(p);
-      document.getElementById('cfgTotalDias').value = p.totalDias || 120;
+      document.getElementById('cfgDiaSemanaInicio').value = String(p.diaSemanaInicio || 0);
+      document.getElementById('cfgRegimePadrao').value = String(p.regimePadrao || 5);
+      document.getElementById('cfgMostrarMes').value = p.mostrarMes ? 'sim' : 'nao';
+      document.getElementById('cfgMostrarDiasGantt').value = p.mostrarDiasGantt ? 'sim' : 'nao';
+      document.getElementById('cfgMesInicial').value = p.mesInicial || 1;
+      document.getElementById('cfgTotalMeses').value = p.totalMeses || 12;
+      document.getElementById('cfgSemanaFim').value = p.semanaFimProjeto ?? 0;
 
+      popularSelectsDisciplinas(p);
+      renderizarEditorDisciplinas();
       aoMudarFaseFormulario();
+      atualizarPreviewConversao();
       renderizarListaLateral();
       renderizarTelaPrincipal();
     }
@@ -900,8 +1458,9 @@
           <div class="empty-state-icon">📊</div>
           <h2 class="empty-state-title">Nenhum projeto iniciado</h2>
           <p class="empty-state-desc">
-            Crie seu primeiro cronograma do zero para organizar fases, atividades e dependências estilo MS Project,
-            ou carregue um arquivo de backup (<code>.json</code>) existente.
+            Crie seu cronograma com <b>fases infinitas</b>, separação por <b>disciplinas editáveis</b>
+            (Elétrica, Mecânica, Suprimentos, Caldeiraria, Solda, Civil, Automação, Robotista e mais)
+            e controle de <b>dias úteis vs. fim de semana</b> projetado em <b>Semanas no Gantt</b>.
           </p>
           <div class="empty-state-actions">
             <button class="btn btn-new-proj" style="padding:10px 18px; font-size:13px;" onclick="abrirModalNovoProjeto()">
@@ -916,13 +1475,55 @@
     }
 
     /* =========================================================================
-     * RENDERIZAÇÃO DOS 3 MODOS: GANTT + SETAS, TABELA EAP E KANBAN
+     * ORDENAÇÃO VISUAL E FILTRAGEM POR DISCIPLINA / FASE
      * ========================================================================= */
-    function obterCabeçalhoExecutivoHTML(p, mostrarLegendaSetas) {
+    function obterAtividadesFiltradasEOrdenadas(p) {
+      let lista = (p.atividades || []).slice();
+
+      if (filtroDisciplinaAtual === 'SEM_DISC') {
+        lista = lista.filter(a => !a.disciplinaId);
+      } else if (filtroDisciplinaAtual !== 'TODAS') {
+        lista = lista.filter(a => a.disciplinaId === filtroDisciplinaAtual);
+      }
+
+      const ordemDisc = {};
+      p.disciplinas.forEach((d, i) => { ordemDisc[d.id] = i + 1; });
+      const idxDisc = id => (id && ordemDisc[id]) ? ordemDisc[id] : 99999;
+
+      if (p.agruparPor === 'disciplina') {
+        lista.sort((a, b) =>
+          (idxDisc(a.disciplinaId) - idxDisc(b.disciplinaId)) ||
+          (a.faseNum - b.faseNum) ||
+          (Number(a.id) - Number(b.id))
+        );
+      } else if (p.agruparPor === 'fase_disciplina') {
+        lista.sort((a, b) =>
+          (a.faseNum - b.faseNum) ||
+          (idxDisc(a.disciplinaId) - idxDisc(b.disciplinaId)) ||
+          (Number(a.id) - Number(b.id))
+        );
+      }
+      return lista;
+    }
+
+    /* =========================================================================
+     * RENDERIZAÇÃO DOS 3 MODOS: GANTT (SEMANAS), EAP (DIAS) E KANBAN
+     * ========================================================================= */
+    function obterCabecalhoExecutivoHTML(p, mostrarLegendaSetas) {
       const ativs = p.atividades;
-      const maiorSemana = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 0);
+      const maiorDia = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc || 0), 0);
+      const totalDiasTrab = ativs.reduce((acc, a) => acc + (a.duracao || 0), 0);
+      const maiorSemana = ativs.reduce((acc, a) => Math.max(acc, a.semFimCalc || 0), 0);
       const totalMarcos = ativs.filter(a => a.duracao === 0).length;
-      const totalVinculos = ativs.filter(a => a.predecessorasStr !== '').length;
+      const reg = Number(p.regimePadrao) || 5;
+      const rotuloRegime = reg === 5 ? 'Seg–Sex (5d úteis)' : (reg === 6 ? 'Seg–Sáb (6d)' : 'Seg–Dom (7d corridos)');
+
+      const legendaDisciplinas = p.disciplinas.length > 0
+        ? `<div class="disc-legend-strip">
+            <span style="font-size:10.5px; font-weight:700; color:#64748b;">DISCIPLINAS:</span>
+            ${p.disciplinas.map(d => `<span class="disc-tag" style="background:${esc(d.cor)};">${esc(d.nome)}</span>`).join('')}
+           </div>`
+        : '';
 
       return `
         <div class="exec-header">
@@ -930,9 +1531,10 @@
             <div class="exec-title">CRONOGRAMA DE PROJETO</div>
             ${mostrarLegendaSetas ? `
               <div class="arrow-legend no-print">
-                <span><i class="legend-dot" style="background:#334155;"></i>Vínculo MS Project</span>
-                <span><i class="legend-dot" style="background:#ea580c;"></i>Predecessoras (Hover)</span>
-                <span><i class="legend-dot" style="background:#16a34a;"></i>Sucessoras (Hover)</span>
+                <span><b>Calendário:</b> ${rotuloRegime}</span>
+                <span><i class="legend-dot" style="background:#334155;"></i>Vínculo</span>
+                <span><i class="legend-dot" style="background:#ea580c;"></i>Predecessoras</span>
+                <span><i class="legend-dot" style="background:#16a34a;"></i>Sucessoras</span>
               </div>
             ` : ''}
           </div>
@@ -940,14 +1542,15 @@
             <div class="meta-row"><span class="meta-label">TÍTULO DO PROJETO</span><span class="meta-val">${esc(p.titulo || '—')}</span></div>
             <div class="meta-row"><span class="meta-label">NOME DA EMPRESA</span><span class="meta-val">${esc(p.empresa || '—')}</span></div>
             <div class="meta-row"><span class="meta-label">GERENTE DO PROJETO</span><span class="meta-val">${esc(p.gerente || '—')}</span></div>
-            <div class="meta-row"><span class="meta-label">DATA</span><span class="meta-val">${esc(p.dataProjeto || '—')}</span></div>
+            <div class="meta-row"><span class="meta-label">DATA BASE</span><span class="meta-val">${esc(p.dataProjeto || '—')}</span></div>
           </div>
+          ${legendaDisciplinas}
           ${!mostrarLegendaSetas ? `
-            <div class="kpi-strip" style="margin-top:14px; margin-bottom:4px;">
-              <div class="kpi-box"><div class="kpi-label">Total Atividades</div><div class="kpi-value">${ativs.length}</div></div>
-              <div class="kpi-box"><div class="kpi-label">Prazo Calculado</div><div class="kpi-value">${ativs.length ? formatarDataCurta(ativs.reduce((m,a)=>a.fimDataCalc && a.fimDataCalc > m ? a.fimDataCalc : m, "") || p.dataInicio) : "—"} (término)</div></div>
-              <div class="kpi-box"><div class="kpi-label">Dependências</div><div class="kpi-value">${totalVinculos}</div></div>
-              <div class="kpi-box"><div class="kpi-label">Marcos (◆)</div><div class="kpi-value">${totalMarcos}</div></div>
+            <div class="kpi-strip" style="margin-top:12px; margin-bottom:4px;">
+              <div class="kpi-box"><div class="kpi-label">Atividades / Marcos</div><div class="kpi-value">${ativs.length} (${totalMarcos} ◆)</div></div>
+              <div class="kpi-box"><div class="kpi-label">Soma Dias Trabalhados</div><div class="kpi-value">${totalDiasTrab} dias</div></div>
+              <div class="kpi-box"><div class="kpi-label">Prazo Corrido</div><div class="kpi-value">Dia ${maiorDia}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Duração no Gantt</div><div class="kpi-value">${maiorSemana} sem.</div></div>
             </div>
           ` : ''}
         </div>
@@ -956,94 +1559,317 @@
 
     function renderizarTelaPrincipal() {
       const p = obterProjetoAtivo();
-      if (!p) {
-        renderizarEstadoZeroProjetos();
-        return;
-      }
-      if (modoVisualizacao === 'eap') {
-        renderizarVisaoEAP();
-      } else if (modoVisualizacao === 'kanban') {
-        renderizarVisaoKanban();
-      } else {
-        renderizarVisaoGantt();
-      }
+      if (!p) { renderizarEstadoZeroProjetos(); return; }
+      if (modoVisualizacao === 'eap') renderizarVisaoEAP();
+      else if (modoVisualizacao === 'kanban') renderizarVisaoKanban();
+      else renderizarVisaoGantt();
     }
 
+    /**
+     * MODO 1: Gráfico Gantt em Semanas
+     */
     function renderizarVisaoGantt() {
-      const p = obterProjetoAtivo(); if (!p) return;
-      const ativs = p.atividades; const base = dataBaseProjeto(p);
-      const maxAtividade = ativs.reduce((m,a) => Math.max(m, a.fimCalc || 1), 1);
-      const totalDias = Math.min(730, Math.max(7, Math.max(Number(p.totalDias) || 120, maxAtividade + 7)));
+      const p = obterProjetoAtivo();
+      if (!p) return;
+      const ativs = obterAtividadesFiltradasEOrdenadas(p);
+      const offsetIni = Number(p.diaSemanaInicio) || 0;
+      const mesInicial = Number(p.mesInicial) || 1;
+      const totalMeses = Math.min(48, Math.max(1, Number(p.totalMeses) || 12));
+      const totalSemanas = totalMeses * 4;
       const idEditando = document.getElementById('idEdicao').value;
-      const dias = Array.from({length: totalDias}, (_,i) => { const data=adicionarDias(base,i); const d=new Date(`${data}T00:00:00`); return {data, dia:d.getDate(), mes:d.getMonth(), ano:d.getFullYear(), semana:['DOM','SEG','TER','QUA','QUI','SEX','SAB'][d.getDay()], fimSemana:d.getDay()===0||d.getDay()===6, hoje:data===dataISOHoje()}; });
-      const gruposMes = []; dias.forEach((d,i) => { const key=`${d.ano}-${d.mes}`; const last=gruposMes[gruposMes.length-1]; if(last && last.key===key) last.colspan++; else gruposMes.push({key, nome:`${MESES_NOMES[d.mes]}/${String(d.ano).slice(-2)}`, colspan:1}); });
-      const contagemFase = {}; ativs.forEach((a,idx)=>{ if(idx===0||ativs[idx-1].faseNum!==a.faseNum){let c=1;for(let j=idx+1;j<ativs.length&&ativs[j].faseNum===a.faseNum;j++)c++;contagemFase[idx]=c;} });
-      let html=obterCabeçalhoExecutivoHTML(p,true)+`<div class="gantt-canvas-wrap" id="ganttCanvasWrap"><table class="gantt-table"><thead><tr><th class="th-dark" colspan="2">FASE</th><th class="th-dark">DETALHES</th>${gruposMes.map(g=>`<th class="th-dark" colspan="${g.colspan}">${g.nome}</th>`).join('')}</tr><tr><th class="th-semana-label" colspan="3">DATA DO PROJETO:</th>${dias.map(d=>`<th class="th-day ${d.fimSemana?'weekend ':''}${d.hoje?'today':''}" title="${d.data}">${d.dia}</th>`).join('')}</tr><tr><th class="th-semana-label" colspan="3">DIA:</th>${dias.map(d=>`<th class="th-day ${d.fimSemana?'weekend':''}">${d.semana}</th>`).join('')}</tr></thead><tbody>`;
-      if(!ativs.length) html+=`<tr><td colspan="${3+totalDias}" style="padding:32px !important;text-align:center;color:#64748b;background:#fafafa;">Projeto criado e pronto! Cadastre a primeira atividade no painel à esquerda.</td></tr>`;
-      else ativs.forEach((a,idx)=>{ const cor=PALETA_FASES[((a.faseNum-1)%5)+1]; const fimFase=idx===ativs.length-1||ativs[idx+1].faseNum!==a.faseNum; const borda=fimFase?`border-bottom:2px solid ${cor.faseBg};`:''; const edit=String(idEditando)===String(a.id)?'editing-row':''; const up=idx>0&&ativs[idx-1].faseNum===a.faseNum, down=idx<ativs.length-1&&ativs[idx+1].faseNum===a.faseNum; html+=`<tr class="gantt-row" onmouseenter="destacarConexoes('${esc(a.id)}')" onmouseleave="limparDestaqueConexoes()">`; if(contagemFase[idx]) html+=`<td class="td-fase-num" rowspan="${contagemFase[idx]}" style="background:${cor.faseBg};border-bottom:2px solid ${cor.faseBg};">${a.faseNum}</td><td class="td-fase-nome" rowspan="${contagemFase[idx]}" style="color:${cor.textoCor};border-bottom:2px solid ${cor.faseBg};">${esc(a.faseNome)}</td>`; const pred=a.predecessorasStr?`<span class="pred-badge" title="Predecessoras: #${esc(a.predecessorasStr)}">🔗 #${esc(a.predecessorasStr)}</span>`:''; html+=`<td style="${borda}"><div class="td-detalhe ${edit}" style="color:${cor.textoCor};"><div class="detalhe-texto" onclick="carregarEdicao('${esc(a.id)}')"><b>[#${esc(a.id)}]</b> ${esc(a.nome)}</div>${pred}<div class="row-quick-tools"><button class="icon-btn move-btn" ${up?'':'disabled'} onclick="moverOrdem('${esc(a.id)}',-1)">▲</button><button class="icon-btn move-btn" ${down?'':'disabled'} onclick="moverOrdem('${esc(a.id)}',1)">▼</button><button class="icon-btn ins-btn" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button></div></div></td>`; for(let day=1;day<=totalDias;day++){ const d=dias[day-1]; const fimProjeto=Number(p.diaFimProjeto)||0; const ativo=a.duracaoDias>0&&day>=a.inicioCalc&&day<=a.fimCalc, marco=a.duracaoDias===0&&day===a.inicioCalc; let cont=marco?`<div class="milestone-diamond bar-anchor" data-task="${esc(a.id)}" style="background:${cor.faseBg};"></div>`:ativo?`<div class="bar-seg bar-anchor ${(day===a.inicioCalc?'bar-start':'')} ${(day===a.fimCalc?'bar-end':'')}" data-task="${esc(a.id)}" style="background:${cor.barraBg};"></div>`:''; html+=`<td class="td-cell ${d.fimSemana?'weekend':''}" style="${borda}" title="${d.data} — ${esc(a.nome)}">${cont}</td>`;} html+='</tr>'; });
-      html+=`</tbody></table><svg id="ganttArrowsSvg" class="arrows-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>`; document.getElementById('areaCronograma').innerHTML=html; requestAnimationFrame(desenharSetasMSProject);
+      const agruparDisciplina = p.agruparPor === 'disciplina';
+
+      const semanaFim = calcularColunaSemanaFimProjeto(p, totalSemanas);
+
+      const contagemGrupo = {};
+      const chaveGrupo = a => agruparDisciplina ? (a.disciplinaId || 'SEM_DISC') : String(a.faseNum);
+
+      ativs.forEach((a, idx) => {
+        if (idx === 0 || chaveGrupo(ativs[idx - 1]) !== chaveGrupo(a)) {
+          let count = 1;
+          for (let j = idx + 1; j < ativs.length && chaveGrupo(ativs[j]) === chaveGrupo(a); j++) count++;
+          contagemGrupo[idx] = count;
+        }
+      });
+
+      let theadHTML = '';
+      if (p.mostrarMes) {
+        const mesesInfo = [];
+        for (let m = 0; m < totalMeses; m++) {
+          const mesIdx = (mesInicial - 1 + m) % 12;
+          mesesInfo.push({ nome: MESES_NOMES[mesIdx], trimestre: 'T' + (Math.floor(mesIdx / 3) + 1) });
+        }
+        const blocosTrimestre = [];
+        mesesInfo.forEach(m => {
+          const ult = blocosTrimestre[blocosTrimestre.length - 1];
+          if (ult && ult.trimestre === m.trimestre) ult.colspan += 4;
+          else blocosTrimestre.push({ trimestre: m.trimestre, colspan: 4 });
+        });
+
+        theadHTML = `
+          <tr>
+            <th class="th-dark" colspan="2">${agruparDisciplina ? 'DISCIPLINA' : 'FASE'}</th>
+            <th class="th-dark">${agruparDisciplina ? 'FASE' : 'DISCIPLINA'}</th>
+            <th class="th-dark">DETALHES DA ATIVIDADE</th>
+            ${blocosTrimestre.map(b => `<th class="th-dark" colspan="${b.colspan}">${b.trimestre}</th>`).join('')}
+          </tr>
+          <tr>
+            <th class="th-semana-label" colspan="4" rowspan="2">SEMANA DO PROJETO:</th>
+            ${mesesInfo.map((m, idx) => `<th class="${idx % 2 === 0 ? 'th-mes-par' : 'th-mes-impar'}" colspan="4">${m.nome}</th>`).join('')}
+          </tr>
+          <tr>
+            ${mesesInfo.map(() => `<th class="th-week">1</th><th class="th-week">2</th><th class="th-week">3</th><th class="th-week">4</th>`).join('')}
+          </tr>
+        `;
+      } else {
+        const sems = [];
+        for (let s = 1; s <= totalSemanas; s++) sems.push(`<th class="th-week">S${s}</th>`);
+        theadHTML = `
+          <tr>
+            <th class="th-dark" colspan="2">${agruparDisciplina ? 'DISCIPLINA' : 'FASE'}</th>
+            <th class="th-dark">${agruparDisciplina ? 'FASE' : 'DISCIPLINA'}</th>
+            <th class="th-dark">DETALHES DA ATIVIDADE</th>
+            <th class="th-dark" colspan="${totalSemanas}">SEMANAS DO PROJETO (S1 A S${totalSemanas})</th>
+          </tr>
+          <tr>
+            <th class="th-semana-label" colspan="4">SEMANA:</th>
+            ${sems.join('')}
+          </tr>
+        `;
+      }
+
+      let html = obterCabecalhoExecutivoHTML(p, true) + `
+        <div class="gantt-canvas-wrap" id="ganttCanvasWrap">
+          <table class="gantt-table">
+            <thead>${theadHTML}</thead>
+            <tbody>
+      `;
+
+      if (ativs.length === 0) {
+        const msg = p.atividades.length > 0
+          ? 'Nenhuma atividade encontrada para a disciplina filtrada.'
+          : 'Projeto criado! Cadastre a primeira atividade no painel lateral para gerar o gráfico Gantt.';
+        html += `<tr><td colspan="${4 + totalSemanas}" style="padding:32px !important; text-align:center; color:#64748b; background:#fafafa;">${msg}</td></tr>`;
+      } else {
+        ativs.forEach((a, idx) => {
+          const corFase = obterCorFase(a.faseNum);
+          const disc = obterDisciplinaPorId(p, a.disciplinaId);
+          const corBarra = obterCorVisualAtividade(p, a);
+
+          const corAgrupador = agruparDisciplina
+            ? (disc ? disc.cor : '#64748b')
+            : corFase.faseBg;
+
+          const ehFimDoGrupo = (idx === ativs.length - 1) || (chaveGrupo(ativs[idx + 1]) !== chaveGrupo(a));
+          const bordaGrupo = ehFimDoGrupo ? `border-bottom: 2px solid ${corAgrupador};` : '';
+          const classeEditando = String(idEditando) === String(a.id) ? 'editing-row' : '';
+
+          const permiteMover = p.agruparPor === 'fase' && filtroDisciplinaAtual === 'TODAS';
+          const podeSubir = permiteMover && idx > 0 && ativs[idx - 1].faseNum === a.faseNum;
+          const podeDescer = permiteMover && idx < ativs.length - 1 && ativs[idx + 1].faseNum === a.faseNum;
+
+          html += `<tr class="gantt-row" onmouseenter="destacarConexoes('${esc(a.id)}')" onmouseleave="limparDestaqueConexoes()">`;
+
+          if (contagemGrupo[idx]) {
+            const span = contagemGrupo[idx];
+            if (agruparDisciplina) {
+              const sigla = disc ? disc.nome.substring(0, 3).toUpperCase() : '—';
+              const nomeDisc = disc ? disc.nome : 'Sem Disciplina';
+              html += `
+                <td class="td-fase-num" rowspan="${span}" style="background:${corAgrupador}; font-size:11px; border-bottom: 2px solid ${corAgrupador};">${esc(sigla)}</td>
+                <td class="td-fase-nome" rowspan="${span}" style="color:${corAgrupador}; border-bottom: 2px solid ${corAgrupador};">${esc(nomeDisc)}</td>
+              `;
+            } else {
+              html += `
+                <td class="td-fase-num" rowspan="${span}" style="background:${corFase.faseBg}; border-bottom: 2px solid ${corFase.faseBg};">${a.faseNum}</td>
+                <td class="td-fase-nome" rowspan="${span}" style="color:${corFase.textoCor}; border-bottom: 2px solid ${corFase.faseBg};">${esc(a.faseNome)}</td>
+              `;
+            }
+          }
+
+          if (agruparDisciplina) {
+            html += `
+              <td class="td-disc-col" style="${bordaGrupo}">
+                <span class="disc-tag" style="background:${corFase.faseBg};" title="${esc(a.faseNome)}">F${a.faseNum} • ${esc(a.faseNome.substring(0, 12))}</span>
+              </td>
+            `;
+          } else {
+            const badgeDisc = disc
+              ? `<span class="disc-tag" style="background:${esc(disc.cor)};">${esc(disc.nome)}</span>`
+              : `<span style="font-size:10px; color:#94a3b8;">—</span>`;
+            html += `<td class="td-disc-col" style="${bordaGrupo}">${badgeDisc}</td>`;
+          }
+
+          const regimeEf = obterRegimeEfetivoAtividade(p, a);
+          const fdsTag = regimeEf > 5
+            ? `<span class="fds-badge" title="${regimeEf === 7 ? 'Trabalha Sábado e Domingo' : 'Trabalha Sábado'}">${regimeEf === 7 ? 'Sáb/Dom' : '+Sáb'}</span>`
+            : '';
+          const durBadge = p.mostrarDiasGantt
+            ? `<span class="days-badge" title="${a.duracao} dias trabalhados (Dia corrido ${a.inicioCalc} ao ${a.fimCalc})">${a.duracao === 0 ? '◆ 0d' : a.duracao + 'd'}</span>`
+            : '';
+          const predTag = a.predecessorasStr
+            ? `<span class="pred-badge" title="Predecessoras: #${esc(a.predecessorasStr)}">🔗 #${esc(a.predecessorasStr)}</span>`
+            : '';
+
+          html += `
+            <td style="${bordaGrupo}">
+              <div class="td-detalhe ${classeEditando}" style="color:${agruparDisciplina ? corAgrupador : corFase.textoCor};">
+                <div class="detalhe-texto" onclick="carregarEdicao('${esc(a.id)}')" title="Clique para editar [#${esc(a.id)}] ${esc(a.nome)}">
+                  <b>[#${esc(a.id)}]</b> ${esc(a.nome)}
+                </div>
+                ${fdsTag}
+                ${durBadge}
+                ${predTag}
+                <div class="row-quick-tools">
+                  <button class="icon-btn move-btn" title="Subir" ${podeSubir ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', -1)">▲</button>
+                  <button class="icon-btn move-btn" title="Descer" ${podeDescer ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', 1)">▼</button>
+                  <button class="icon-btn ins-btn" title="Inserir atividade abaixo da #${esc(a.id)}" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button>
+                </div>
+              </div>
+            </td>
+          `;
+
+          for (let s = 1; s <= totalSemanas; s++) {
+            if (semanaFim > 0 && s === semanaFim) {
+              if (idx === 0) {
+                html += `<td class="td-fim-projeto" rowspan="${ativs.length}">F<br>I<br>M<br><br>D<br>O<br><br>P<br>R<br>O<br>J<br>E<br>T<br>O</td>`;
+              }
+              continue;
+            }
+
+            const wkFirstDay = (s - 1) * 7 + 1;
+            const wkLastDay = s * 7;
+
+            const diasValidosSemana = [];
+            for (let d = wkFirstDay; d <= wkLastDay; d++) {
+              if (ehDiaTrabalhado(d, regimeEf, offsetIni)) diasValidosSemana.push(d);
+            }
+            const totalSlots = diasValidosSemana.length || 1;
+
+            let conteudoBarra = '';
+            let temElemento = false;
+
+            if (a.duracao === 0 && s === a.semIniCalc) {
+              temElemento = true;
+              const idxSlot = Math.max(0, diasValidosSemana.indexOf(a.inicioCalc));
+              const pctCentro = Math.min(80, Math.max(20, ((idxSlot + 0.5) / totalSlots) * 100));
+              conteudoBarra = `<div class="milestone-diamond bar-anchor" data-task="${esc(a.id)}" style="left:calc(${pctCentro.toFixed(1)}% - 6px); background:${corBarra.barraBg};"></div>`;
+              if (p.mostrarDiasGantt) {
+                conteudoBarra += `<span class="bar-days-label" style="left:calc(${pctCentro.toFixed(1)}% + 8px);">0d</span>`;
+              }
+            } else if (a.duracao > 0) {
+              const trabNaSemana = diasValidosSemana.filter(d => d >= a.inicioCalc && d <= a.fimCalc);
+
+              if (trabNaSemana.length > 0) {
+                temElemento = true;
+                const firstSlot = diasValidosSemana.indexOf(trabNaSemana[0]);
+                const lastSlot = diasValidosSemana.indexOf(trabNaSemana[trabNaSemana.length - 1]);
+                const ehIni = trabNaSemana[0] === a.inicioCalc;
+                const ehFim = trabNaSemana[trabNaSemana.length - 1] === a.fimCalc;
+
+                const leftPct = (firstSlot / totalSlots) * 100;
+                const widthPct = ((lastSlot - firstSlot + 1) / totalSlots) * 100;
+
+                const clsIni = ehIni ? 'bar-start' : '';
+                const clsFim = ehFim ? 'bar-end' : '';
+                let posStyle = '';
+
+                if (ehIni && ehFim) {
+                  posStyle = widthPct >= 96
+                    ? 'left:1px; width:calc(100% - 2px);'
+                    : `left:${leftPct.toFixed(2)}%; width:max(4px, ${widthPct.toFixed(2)}%);`;
+                } else if (ehIni && !ehFim) {
+                  posStyle = `left:${leftPct < 1 ? '1px' : leftPct.toFixed(2) + '%'}; right:-1px;`;
+                } else if (!ehIni && !ehFim) {
+                  posStyle = 'left:0; right:-1px;';
+                } else {
+                  posStyle = `left:0; width:${widthPct > 98 ? 'calc(100% - 1px)' : 'max(4px, ' + widthPct.toFixed(2) + '%)'};`;
+                }
+
+                conteudoBarra = `<div class="bar-seg bar-anchor ${clsIni} ${clsFim}" data-task="${esc(a.id)}" style="${posStyle} background:${corBarra.barraBg};"></div>`;
+
+                if (p.mostrarDiasGantt && ehIni) {
+                  const lblLeft = leftPct < 2 ? '3px' : `calc(${leftPct.toFixed(1)}% + 2px)`;
+                  conteudoBarra += `<span class="bar-days-label" style="left:${lblLeft};">${a.duracao}d</span>`;
+                }
+              }
+            }
+
+            const tip = temElemento
+              ? `[#${esc(a.id)}] ${esc(a.nome)} (${disc ? disc.nome : 'Sem disc.'}) — ${a.duracao}d trab. | Dia corrido ${a.inicioCalc} a ${a.fimCalc} (Sem. ${a.semIniCalc}${a.semFimCalc !== a.semIniCalc ? '–' + a.semFimCalc : ''})`
+              : `Semana ${s} (Dias corridos ${wkFirstDay} a ${wkLastDay})`;
+
+            html += `<td class="td-cell" style="${bordaGrupo}" title="${tip}">${conteudoBarra}</td>`;
+          }
+
+          html += `</tr>`;
+        });
+      }
+
+      html += `
+            </tbody>
+          </table>
+          <svg id="ganttArrowsSvg" class="arrows-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      `;
+
+      document.getElementById('areaCronograma').innerHTML = html;
+      requestAnimationFrame(desenharSetasMSProject);
     }
 
+    /**
+     * MODO 2: Tabela EAP Analítica em Dias
+     */
     function renderizarVisaoEAP() {
       const p = obterProjetoAtivo();
       if (!p) return;
-      const ativs = p.atividades;
-      const maxFim = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 0);
+      const ativs = obterAtividadesFiltradasEOrdenadas(p);
+      const offsetIni = Number(p.diaSemanaInicio) || 0;
+      const maxFim = p.atividades.reduce((acc, a) => Math.max(acc, a.fimCalc || 0), 0);
 
-      const sucessorasMap = {};
-      ativs.forEach(a => {
-        if (!a.predecessorasStr) return;
-        a.predecessorasStr.split(',').map(s => s.trim()).filter(Boolean).forEach(pid => {
-          if (!sucessorasMap[pid]) sucessorasMap[pid] = [];
-          sucessorasMap[pid].push(a.id);
-        });
-      });
-
-      let html = obterCabeçalhoExecutivoHTML(p, false) + `
+      let html = obterCabecalhoExecutivoHTML(p, false) + `
         <table class="eap-table">
           <thead>
             <tr>
-              <th style="width:55px;">ID</th>
-              <th style="width:210px;">Fase</th>
+              <th style="width:48px;">ID</th>
+              <th style="width:170px;">Fase</th>
+              <th style="width:125px;">Disciplina</th>
               <th>Atividade / Entrega</th>
-              <th style="width:120px;">Predecessoras</th>
-              <th style="width:110px;">Sucessoras</th>
-              <th style="width:95px;">Início</th>
-              <th style="width:95px;">Término</th>
-              <th style="width:95px;">Duração</th>
-              <th style="width:110px;">Tipo</th>
+              <th style="width:105px;">Predecessoras</th>
+              <th style="width:95px;">Calendário</th>
+              <th style="width:120px;">Início</th>
+              <th style="width:120px;">Término</th>
+              <th style="width:105px;">Dias Trab.</th>
             </tr>
           </thead>
           <tbody>
       `;
 
       if (!ativs.length) {
-        html += `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhuma atividade cadastrada neste projeto.</td></tr>`;
+        html += `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhuma atividade para exibir.</td></tr>`;
       } else {
         ativs.forEach(a => {
-          const cor = PALETA_FASES[((a.faseNum - 1) % 5) + 1];
-          const succs = sucessorasMap[a.id] ? sucessorasMap[a.id].map(x => '#' + x).join(', ') : '—';
+          const corFase = obterCorFase(a.faseNum);
+          const disc = obterDisciplinaPorId(p, a.disciplinaId);
           const preds = a.predecessorasStr ? a.predecessorasStr.split(',').map(x => '#' + x.trim()).join(', ') : '—';
-          const lagTxt = a.deslocamentoDias !== 0 ? ` (${a.deslocamentoDias > 0 ? '+' : ''}${a.deslocamentoDias}d)` : '';
-          const ehEntregaFinal = a.fimCalc === maxFim && maxFim > 0;
+          const lagTxt = a.deslocamento !== 0 ? ` (${a.deslocamento > 0 ? '+' : ''}${a.deslocamento}d)` : '';
+          const regimeEf = obterRegimeEfetivoAtividade(p, a);
+          const calTxt = regimeEf === 5 ? 'Seg–Sex (5d)' : (regimeEf === 6 ? 'Seg–Sáb (6d)' : 'Corridos (7d)');
+          const dowIni = DIAS_SEMANA_CURTO[obterDiaDaSemana(a.inicioCalc, offsetIni)];
+          const dowFim = DIAS_SEMANA_CURTO[obterDiaDaSemana(a.fimCalc, offsetIni)];
+          const ehLimite = a.fimCalc === maxFim && maxFim > 0;
 
           html += `
             <tr style="cursor:pointer;" onclick="carregarEdicao('${esc(a.id)}')">
               <td><b>#${esc(a.id)}</b></td>
-              <td><span class="fase-pill" style="background:${cor.faseBg};">F${a.faseNum}</span> <span style="font-size:11.5px; font-weight:600; color:${cor.textoCor};">${esc(a.faseNome)}</span></td>
-              <td style="font-weight:600;">${esc(a.nome)}</td>
+              <td><span class="fase-pill" style="background:${corFase.faseBg};">F${a.faseNum}</span> <span style="font-size:11px; font-weight:600; color:${corFase.textoCor};">${esc(a.faseNome)}</span></td>
+              <td>${disc ? `<span class="disc-tag" style="background:${esc(disc.cor)};">${esc(disc.nome)}</span>` : '<span style="color:#94a3b8;">—</span>'}</td>
+              <td style="font-weight:600;">${esc(a.nome)} ${ehLimite ? '<span class="crit-pill" style="background:#fee2e2; color:#b91c1c; margin-left:4px;">Fim</span>' : ''}</td>
               <td>${esc(preds)}${esc(lagTxt)}</td>
-              <td style="color:#475569;">${esc(succs)}</td>
-              <td>${formatarDataCurta(a.inicioDataCalc)}</td>
-              <td>${formatarDataCurta(a.fimDataCalc)}</td>
-              <td>${a.duracao === 0 ? '0 (Marco ◆)' : a.duracaoDias + ' dias'}</td>
-              <td>
-                ${a.duracao === 0
-                  ? '<span class="crit-pill" style="background:#fef3c7; color:#92400e;">◆ Marco</span>'
-                  : (ehEntregaFinal
-                      ? '<span class="crit-pill" style="background:#fee2e2; color:#b91c1c;">🔥 Limite Prazo</span>'
-                      : '<span class="crit-pill" style="background:#e2e8f0; color:#334155;">Tarefa</span>')}
-              </td>
+              <td style="font-size:11px; color:#475569;">${calTxt}</td>
+              <td>Dia ${a.inicioCalc} (${dowIni} • <b>S${a.semIniCalc}</b>)</td>
+              <td>Dia ${a.fimCalc} (${dowFim} • <b>S${a.semFimCalc}</b>)</td>
+              <td><b>${a.duracao === 0 ? '0 (Marco ◆)' : a.duracao + ' dias'}</b></td>
             </tr>
           `;
         });
@@ -1053,44 +1879,74 @@
       document.getElementById('areaCronograma').innerHTML = html;
     }
 
+    /**
+     * MODO 3: Quadro Kanban
+     */
     function renderizarVisaoKanban() {
       const p = obterProjetoAtivo();
       if (!p) return;
-      const ativs = p.atividades;
+      const ativs = obterAtividadesFiltradasEOrdenadas(p);
+      const porDisc = p.agruparPor === 'disciplina';
 
-      const grupos = {};
+      const grupos = [];
+      const mapaGrupos = {};
+
       ativs.forEach(a => {
-        if (!grupos[a.faseNum]) {
-          grupos[a.faseNum] = { faseNum: a.faseNum, faseNome: a.faseNome, itens: [] };
+        let chave, titulo, corCab;
+        const disc = obterDisciplinaPorId(p, a.disciplinaId);
+        const corFase = obterCorFase(a.faseNum);
+
+        if (porDisc) {
+          chave = a.disciplinaId || 'SEM_DISC';
+          titulo = disc ? disc.nome : 'Sem Disciplina';
+          corCab = disc ? disc.cor : '#64748b';
+        } else {
+          chave = 'F_' + a.faseNum;
+          titulo = `Fase ${a.faseNum}: ${a.faseNome}`;
+          corCab = corFase.faseBg;
         }
-        grupos[a.faseNum].itens.push(a);
+
+        if (!mapaGrupos[chave]) {
+          mapaGrupos[chave] = { titulo, corCab, itens: [] };
+          grupos.push(mapaGrupos[chave]);
+        }
+        mapaGrupos[chave].itens.push(a);
       });
 
-      let html = obterCabeçalhoExecutivoHTML(p, false) + `<div class="kanban-board">`;
-      const chaves = Object.keys(grupos).sort((a, b) => Number(a) - Number(b));
+      let html = obterCabecalhoExecutivoHTML(p, false) + `<div class="kanban-board">`;
 
-      if (!chaves.length) {
-        html += `<div style="padding:24px; color:#64748b;">Nenhuma atividade cadastrada neste projeto.</div>`;
+      if (!grupos.length) {
+        html += `<div style="padding:24px; color:#64748b;">Nenhuma atividade para exibir.</div>`;
       } else {
-        chaves.forEach(k => {
-          const g = grupos[k];
-          const cor = PALETA_FASES[((g.faseNum - 1) % 5) + 1];
+        grupos.forEach(g => {
           html += `
             <div class="kanban-col">
-              <div class="kanban-col-header" style="background:${cor.faseBg};">
-                <span>Fase ${g.faseNum}: ${esc(g.faseNome)}</span>
+              <div class="kanban-col-header" style="background:${g.corCab};">
+                <span>${esc(g.titulo)}</span>
                 <span style="background:rgba(255,255,255,0.22); padding:2px 7px; border-radius:99px; font-size:11px;">${g.itens.length}</span>
               </div>
               <div class="kanban-cards">
-                ${g.itens.map(a => `
-                  <div class="kanban-card" style="border-left: 4px solid ${cor.barraBg};" onclick="carregarEdicao('${esc(a.id)}')">
-                    <div class="kanban-card-title">[#${esc(a.id)}] ${esc(a.nome)}</div>
-                    <div class="kanban-card-footer">
-                      <span>🗓️ ${formatarDataCurta(a.inicioDataCalc)}–${formatarDataCurta(a.fimDataCalc)} (${a.duracaoDias === 0 ? '◆' : a.duracaoDias + 'd'})</span>
-                      ${a.predecessorasStr ? `<span class="pred-badge">🔗 #${esc(a.predecessorasStr)}</span>` : ''}
+                ${g.itens.map(a => {
+                  const corBarra = obterCorVisualAtividade(p, a);
+                  const disc = obterDisciplinaPorId(p, a.disciplinaId);
+                  const semTxt = a.semIniCalc === a.semFimCalc ? `Sem. ${a.semIniCalc}` : `Sem. ${a.semIniCalc}–${a.semFimCalc}`;
+                  const tagExtra = porDisc
+                    ? `<span class="disc-tag" style="background:${obterCorFase(a.faseNum).faseBg};">F${a.faseNum}</span>`
+                    : (disc ? `<span class="disc-tag" style="background:${esc(disc.cor)};">${esc(disc.nome)}</span>` : '');
+                  return `
+                    <div class="kanban-card" style="border-left: 4px solid ${corBarra.barraBg};" onclick="carregarEdicao('${esc(a.id)}')">
+                      <div style="display:flex; justify-content:space-between; gap:4px; margin-bottom:5px; align-items:center;">
+                        <b style="font-size:11px; color:#475569;">#${esc(a.id)}</b>
+                        ${tagExtra}
+                      </div>
+                      <div class="kanban-card-title">${esc(a.nome)}</div>
+                      <div class="kanban-card-footer">
+                        <span>🗓️ <b>${a.duracao === 0 ? '◆ Marco' : a.duracao + 'd'}</b> • ${semTxt}</span>
+                        ${a.predecessorasStr ? `<span class="pred-badge">🔗 #${esc(a.predecessorasStr)}</span>` : ''}
+                      </div>
                     </div>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
@@ -1102,7 +1958,7 @@
     }
 
     /* =========================================================================
-     * CAMADA VETORIAL SVG — SETAS ORTOGONAIS ESTILO MS PROJECT
+     * CAMADA SVG — SETAS DE DEPENDÊNCIA ESTILO MS PROJECT
      * ========================================================================= */
     function desenharSetasMSProject() {
       if (modoVisualizacao !== 'gantt') return;
@@ -1164,28 +2020,28 @@
           let poly = '';
 
           if (x2 >= x1 - 3 && x2 <= x1 + 12) {
-            const dropX = +Math.min(x2 + 9, Math.max(x2 + 4, sRight - 3)).toFixed(1);
+            const dropX = +Math.min(x2 + 8, Math.max(x2 + 3.5, (x2 + sRight) / 2)).toFixed(1);
             const tipY = descendo ? sTop : sBottom;
             const endLineY = descendo ? (tipY - 5) : (tipY + 5);
 
             d = `M ${x1} ${y1} L ${dropX} ${y1} L ${dropX} ${endLineY}`;
             poly = descendo
-              ? `${dropX},${tipY} ${dropX - 3.8},${tipY - 5.5} ${dropX + 3.8},${tipY - 5.5}`
-              : `${dropX},${tipY} ${dropX - 3.8},${tipY + 5.5} ${dropX + 3.8},${tipY + 5.5}`;
+              ? `${dropX},${tipY} ${dropX - 3.6},${tipY - 5.2} ${dropX + 3.6},${tipY - 5.2}`
+              : `${dropX},${tipY} ${dropX - 3.6},${tipY + 5.2} ${dropX + 3.6},${tipY + 5.2}`;
           } else if (x2 > x1 + 12) {
-            const turnX = +(x1 + 8).toFixed(1);
+            const turnX = +(x1 + 7).toFixed(1);
             const endLineX = +(x2 - 5).toFixed(1);
 
             d = `M ${x1} ${y1} L ${turnX} ${y1} L ${turnX} ${y2} L ${endLineX} ${y2}`;
-            poly = `${x2},${y2} ${x2 - 5.5},${y2 - 3.8} ${x2 - 5.5},${y2 + 3.8}`;
+            poly = `${x2},${y2} ${x2 - 5.2},${y2 - 3.6} ${x2 - 5.2},${y2 + 3.6}`;
           } else {
-            const outX = +(x1 + 8).toFixed(1);
+            const outX = +(x1 + 7).toFixed(1);
             const corredorY = Math.max(2, descendo ? +(sTop - 4.5).toFixed(1) : +(sBottom + 4.5).toFixed(1));
-            const inX = +Math.max(4, x2 - 9).toFixed(1);
+            const inX = +Math.max(4, x2 - 8).toFixed(1);
             const endLineX = +(x2 - 5).toFixed(1);
 
             d = `M ${x1} ${y1} L ${outX} ${y1} L ${outX} ${corredorY} L ${inX} ${corredorY} L ${inX} ${y2} L ${endLineX} ${y2}`;
-            poly = `${x2},${y2} ${x2 - 5.5},${y2 - 3.8} ${x2 - 5.5},${y2 + 3.8}`;
+            poly = `${x2},${y2} ${x2 - 5.2},${y2 - 3.6} ${x2 - 5.2},${y2 + 3.6}`;
           }
 
           gruposSvg.push(`
@@ -1235,7 +2091,7 @@
     window.addEventListener('resize', () => requestAnimationFrame(desenharSetasMSProject));
 
     /* =========================================================================
-     * CRUD DE ATIVIDADES, INSERÇÃO INTERMEDIÁRIA E MOVIMENTAÇÃO CASCATEADA
+     * CRUD DE ATIVIDADES (FASES INFINITAS, DISCIPLINA E REGIME FDS)
      * ========================================================================= */
     function aoMudarFaseFormulario(posicaoPreSelecionada) {
       const p = obterProjetoAtivo();
@@ -1246,15 +2102,19 @@
       }
 
       const idEdicao = document.getElementById('idEdicao').value;
-      const faseNum = Number(document.getElementById('faseNum').value);
+      const faseNum = Math.max(1, Math.round(Number(document.getElementById('faseNum').value) || 1));
       const tarefasDaFase = p.atividades.filter(a => a.faseNum === faseNum);
 
       if (!idEdicao) {
-        document.getElementById('faseNome').value = tarefasDaFase.length > 0 ? tarefasDaFase[0].faseNome : '';
+        const inpFaseNome = document.getElementById('faseNome');
+        if (tarefasDaFase.length > 0) {
+          inpFaseNome.value = tarefasDaFase[0].faseNome;
+        } else if (!inpFaseNome.dataset.digitadoManual) {
+          inpFaseNome.value = '';
+        }
       }
 
       const opcoes = [];
-
       if (idEdicao) {
         const editada = p.atividades.find(a => String(a.id) === String(idEdicao));
         if (editada && editada.faseNum === faseNum) {
@@ -1263,7 +2123,7 @@
         opcoes.push(`<option value="INICIO_FASE">Mover para o início da Fase ${faseNum}</option>`);
         tarefasDaFase.forEach(t => {
           if (String(t.id) !== String(idEdicao)) {
-            opcoes.push(`<option value="${esc(t.id)}">Mover para logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 32))}</option>`);
+            opcoes.push(`<option value="${esc(t.id)}">Logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 30))}</option>`);
           }
         });
         opcoes.push(`<option value="FINAL_FASE">Mover para o final da Fase ${faseNum}</option>`);
@@ -1274,7 +2134,7 @@
         }
         tarefasDaFase.forEach(t => {
           const proxId = Number(t.id) + 1;
-          opcoes.push(`<option value="${esc(t.id)}">Logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 28))} (entra como #${proxId})</option>`);
+          opcoes.push(`<option value="${esc(t.id)}">Logo após [#${esc(t.id)}] ${esc(t.nome.substring(0, 26))} (#${proxId})</option>`);
         });
       }
 
@@ -1293,13 +2153,15 @@
       document.getElementById('painelLateral').classList.remove('collapsed');
       document.getElementById('faseNum').value = ref.faseNum;
       document.getElementById('faseNome').value = ref.faseNome;
+      document.getElementById('disciplinaId').value = ref.disciplinaId || '';
       aoMudarFaseFormulario(ref.id);
 
       const novoNumero = Number(ref.id) + 1;
       const banner = document.getElementById('bannerInsercao');
-      banner.innerHTML = `📌 Inserindo na posição <b>#${novoNumero}</b> (logo após <b>#${esc(ref.id)}</b>). As demais atividades serão cascateadas automaticamente.`;
+      banner.innerHTML = `📌 Inserindo na posição <b>#${novoNumero}</b> (após <b>#${esc(ref.id)}</b>). As seguintes serão renumeradas automaticamente.`;
       banner.style.display = 'block';
       document.getElementById('btnCancelarEdicao').style.display = 'inline-flex';
+      atualizarPreviewConversao();
       document.getElementById('nome').focus();
     }
 
@@ -1315,19 +2177,22 @@
       container.innerHTML = ativs.map((a, idx) => {
         const podeSubir = idx > 0 && ativs[idx - 1].faseNum === a.faseNum;
         const podeDescer = idx < ativs.length - 1 && ativs[idx + 1].faseNum === a.faseNum;
+        const disc = obterDisciplinaPorId(p, a.disciplinaId);
+        const discTxt = disc ? ` • ${disc.nome}` : '';
         const pred = a.predecessorasStr ? ` • 🔗 #${esc(a.predecessorasStr)}` : '';
-        const durTxt = a.duracao === 0 ? `Marco ◆ (${formatarDataCurta(a.inicioDataCalc)})` : `${formatarDataCurta(a.inicioDataCalc)} a ${formatarDataCurta(a.fimDataCalc)} (${a.duracaoDias} dias)`;
+        const semRef = a.semIniCalc === a.semFimCalc ? `S${a.semIniCalc}` : `S${a.semIniCalc}–S${a.semFimCalc}`;
+        const durTxt = a.duracao === 0 ? `Marco ◆ (${semRef})` : `${a.duracao}d (${semRef})`;
 
         return `
           <div class="task-item" onmouseenter="destacarConexoes('${esc(a.id)}')" onmouseleave="limparDestaqueConexoes()">
             <div class="task-info" onclick="carregarEdicao('${esc(a.id)}')">
               <div class="task-title">[#${esc(a.id)}] F${a.faseNum} - ${esc(a.nome)}</div>
-              <div class="task-meta">${durTxt}${pred}</div>
+              <div class="task-meta">${durTxt}${esc(discTxt)}${pred}</div>
             </div>
             <div style="display:flex; gap:3px;">
               <button class="icon-btn move-btn" title="Subir" ${podeSubir ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', -1)">▲</button>
               <button class="icon-btn move-btn" title="Descer" ${podeDescer ? '' : 'disabled'} onclick="moverOrdem('${esc(a.id)}', 1)">▼</button>
-              <button class="icon-btn ins-btn" title="Inserir abaixo desta" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button>
+              <button class="icon-btn ins-btn" title="Inserir abaixo" onclick="prepararInsercaoApos('${esc(a.id)}')">+</button>
               <button class="icon-btn edit-btn" title="Editar" onclick="carregarEdicao('${esc(a.id)}')">✎</button>
               <button class="icon-btn del-btn" title="Excluir" onclick="excluirAtividade('${esc(a.id)}')">✕</button>
             </div>
@@ -1348,18 +2213,21 @@
       document.getElementById('idEdicao').value = a.id;
       document.getElementById('faseNum').value = a.faseNum;
       document.getElementById('faseNome').value = a.faseNome;
+      document.getElementById('disciplinaId').value = a.disciplinaId || '';
+      document.getElementById('regimeAtiv').value = a.regimeAtiv || 'padrao';
       aoMudarFaseFormulario('MANTER');
 
       document.getElementById('nome').value = a.nome;
-      document.getElementById('inicioData').value = a.inicioDataCalc || a.inicioData || dataBaseProjeto(p);
-      document.getElementById('duracaoDias').value = a.duracaoDias ?? ((a.duracao || 0) * 7);
+      document.getElementById('inicioManual').value = a.inicioManual;
+      document.getElementById('duracao').value = a.duracao;
       document.getElementById('predecessorasStr').value = a.predecessorasStr;
-      document.getElementById('deslocamentoDias').value = a.deslocamentoDias ?? ((a.deslocamento || 0) * 7);
+      document.getElementById('deslocamento').value = a.deslocamento;
 
       document.getElementById('formTitulo').textContent = `✎ Editando Atividade #${a.id}`;
       document.getElementById('btnSalvarAtiv').textContent = 'Atualizar Atividade';
       document.getElementById('btnCancelarEdicao').style.display = 'inline-flex';
       document.getElementById('btnExcluirDireto').style.display = 'inline-flex';
+      atualizarPreviewConversao();
       renderizarTelaPrincipal();
     }
 
@@ -1367,43 +2235,31 @@
       document.getElementById('idEdicao').value = '';
       document.getElementById('nome').value = '';
       document.getElementById('predecessorasStr').value = '';
-      document.getElementById('deslocamentoDias').value = '0';
-      document.getElementById('inicioData').value = dataBaseProjeto(obterProjetoAtivo() || {});
-      document.getElementById('duracaoDias').value = '2';
+      document.getElementById('deslocamento').value = '0';
+      document.getElementById('regimeAtiv').value = 'padrao';
       document.getElementById('bannerInsercao').style.display = 'none';
       document.getElementById('formTitulo').textContent = 'Nova Atividade';
       document.getElementById('btnSalvarAtiv').textContent = 'Salvar Atividade';
       document.getElementById('btnCancelarEdicao').style.display = 'none';
       document.getElementById('btnExcluirDireto').style.display = 'none';
       aoMudarFaseFormulario('FINAL_FASE');
+      atualizarPreviewConversao();
       renderizarTelaPrincipal();
     }
 
     function inserirNaPosicaoLista(lista, item, posicaoAlvo) {
       if (posicaoAlvo === 'INICIO_FASE') {
         const idxPrim = lista.findIndex(t => t.faseNum === item.faseNum);
-        if (idxPrim !== -1) {
-          lista.splice(idxPrim, 0, item);
-          return;
-        }
+        if (idxPrim !== -1) { lista.splice(idxPrim, 0, item); return; }
       } else if (posicaoAlvo !== 'FINAL_FASE' && posicaoAlvo !== 'MANTER') {
         const idxRef = lista.findIndex(t => String(t.oldId) === String(posicaoAlvo));
-        if (idxRef !== -1) {
-          lista.splice(idxRef + 1, 0, item);
-          return;
-        }
+        if (idxRef !== -1) { lista.splice(idxRef + 1, 0, item); return; }
       }
 
       let ultimoIdxFase = -1;
-      lista.forEach((t, i) => {
-        if (t.faseNum === item.faseNum) ultimoIdxFase = i;
-      });
-
-      if (ultimoIdxFase !== -1) {
-        lista.splice(ultimoIdxFase + 1, 0, item);
-      } else {
-        lista.push(item);
-      }
+      lista.forEach((t, i) => { if (t.faseNum === item.faseNum) ultimoIdxFase = i; });
+      if (ultimoIdxFase !== -1) lista.splice(ultimoIdxFase + 1, 0, item);
+      else lista.push(item);
     }
 
     function salvarAtividade() {
@@ -1414,8 +2270,10 @@
       if (!nome) { alert('Informe a descrição da atividade.'); return; }
 
       const idEdicao = document.getElementById('idEdicao').value;
-      const faseNum = Number(document.getElementById('faseNum').value) || 1;
+      const faseNum = Math.max(1, Math.round(Number(document.getElementById('faseNum').value) || 1));
       const faseNome = document.getElementById('faseNome').value.trim() || ('Fase ' + faseNum);
+      const disciplinaId = document.getElementById('disciplinaId').value || '';
+      const regimeAtiv = document.getElementById('regimeAtiv').value || 'padrao';
       const posicaoAlvo = document.getElementById('posicaoAlvo').value;
 
       p.atividades.forEach(t => { t.oldId = String(t.id); });
@@ -1423,18 +2281,18 @@
       const item = {
         id: idEdicao ? String(idEdicao) : 'NOVO',
         oldId: idEdicao ? String(idEdicao) : null,
-        faseNum: faseNum,
-        faseNome: faseNome,
-        nome: nome,
-        inicioData: document.getElementById('inicioData').value || dataBaseProjeto(p),
-        duracaoDias: Math.max(0, Number(document.getElementById('duracaoDias').value) || 0),
+        faseNum,
+        faseNome,
+        disciplinaId,
+        regimeAtiv,
+        nome,
+        inicioManual: Math.max(1, Math.round(Number(document.getElementById('inicioManual').value) || 1)),
+        duracao: Math.max(0, Math.round(Number(document.getElementById('duracao').value) || 0)),
         predecessorasStr: document.getElementById('predecessorasStr').value.trim(),
-        deslocamentoDias: Number(document.getElementById('deslocamentoDias').value) || 0
+        deslocamento: Math.round(Number(document.getElementById('deslocamento').value) || 0)
       };
 
-      p.atividades.forEach(t => {
-        if (t.faseNum === faseNum) t.faseNome = faseNome;
-      });
+      p.atividades.forEach(t => { if (t.faseNum === faseNum) t.faseNome = faseNome; });
 
       if (idEdicao) {
         const idxAtual = p.atividades.findIndex(t => String(t.oldId) === String(idEdicao));
@@ -1477,7 +2335,7 @@
       salvarBancoLocal();
       limparFormulario();
       atualizarInterfaceCompleta();
-      mostrarStatus('Ordem e vínculos atualizados!');
+      mostrarStatus('Ordem atualizada!');
     }
 
     function excluirEmEdicao() {
@@ -1488,7 +2346,7 @@
     function excluirAtividade(idAlvo) {
       const p = obterProjetoAtivo();
       if (!p) return;
-      if (!confirm(`Excluir a atividade #${idAlvo}? As atividades seguintes serão renumeradas preservando as predecessoras.`)) return;
+      if (!confirm(`Excluir a atividade #${idAlvo}? As atividades seguintes serão renumeradas automaticamente.`)) return;
 
       p.atividades.forEach(t => { t.oldId = String(t.id); });
       p.atividades = p.atividades.filter(t => String(t.oldId) !== String(idAlvo));
@@ -1507,21 +2365,27 @@
       p.gerente = document.getElementById('cfgGerente').value.trim();
       p.empresa = document.getElementById('cfgEmpresa').value.trim();
       p.dataProjeto = document.getElementById('cfgData').value.trim();
-      p.dataInicio = document.getElementById('cfgDataInicio').value || dataBaseProjeto(p);
-      p.totalDias = Math.min(730, Math.max(7, Number(document.getElementById('cfgTotalDias').value) || 120));
-      recalcularAtividadesProjeto(p, false);
+      p.diaSemanaInicio = Number(document.getElementById('cfgDiaSemanaInicio').value) || 0;
+      p.regimePadrao = Number(document.getElementById('cfgRegimePadrao').value) || 5;
+      p.mostrarMes = document.getElementById('cfgMostrarMes').value === 'sim';
+      p.mostrarDiasGantt = document.getElementById('cfgMostrarDiasGantt').value === 'sim';
+      p.mesInicial = Number(document.getElementById('cfgMesInicial').value) || 1;
+      p.totalMeses = Math.min(48, Math.max(1, Number(document.getElementById('cfgTotalMeses').value) || 12));
+      p.semanaFimProjeto = Math.max(0, Math.round(Number(document.getElementById('cfgSemanaFim').value) || 0));
 
+      recalcularAtividadesProjeto(p, false);
       salvarBancoLocal();
       atualizarInterfaceCompleta();
-      mostrarStatus('Cabeçalho atualizado!');
+      mostrarStatus('Configurações aplicadas!');
     }
 
     /* =========================================================================
-     * GESTÃO MULTI-PROJETOS (SUPORTA 0 A N PROJETOS)
+     * GESTÃO MULTI-PROJETOS
      * ========================================================================= */
     function trocarProjeto(novoId) {
       if (!novoId) return;
       db.projIdAtivo = novoId;
+      filtroDisciplinaAtual = 'TODAS';
       salvarBancoLocal();
       limparFormulario();
       atualizarInterfaceCompleta();
@@ -1533,11 +2397,11 @@
       document.getElementById('novoProjTitulo').value = '';
       document.getElementById('novoProjGerente').value = atual ? (atual.gerente || '') : '';
       document.getElementById('novoProjEmpresa').value = atual ? (atual.empresa || '') : '';
-      document.getElementById('novoProjDataInicio').value = dataISOHoje();
-      document.getElementById('novoProjTotalDias').value = '120';
+      document.getElementById('novoProjRegime').value = atual ? String(atual.regimePadrao || 5) : '5';
+      document.getElementById('novoProjMostrarMes').value = 'sim';
+      document.getElementById('novoProjMesInicial').value = String(new Date().getMonth() + 1);
+      document.getElementById('novoProjTotalMeses').value = '12';
       document.getElementById('novoProjModo').value = 'branco';
-
-      // Exibe opção de duplicar apenas quando já existir um projeto ativo
       document.getElementById('wrapModoEstrutura').style.display = atual ? 'block' : 'none';
 
       document.getElementById('modalNovoProj').classList.add('open');
@@ -1554,30 +2418,40 @@
 
       const atual = obterProjetoAtivo();
       const modo = atual ? document.getElementById('novoProjModo').value : 'branco';
+
+      let disciplinas = JSON.parse(JSON.stringify(DISCIPLINAS_PADRAO));
       let tarefas = [];
-      let dataInicio = document.getElementById('novoProjDataInicio').value || dataISOHoje();
-      let totalDias = Math.min(730, Math.max(7, Number(document.getElementById('novoProjTotalDias').value) || 120));
+      let semanaFim = 0;
 
       if (modo === 'duplicar' && atual) {
+        disciplinas = JSON.parse(JSON.stringify(atual.disciplinas));
         tarefas = JSON.parse(JSON.stringify(atual.atividades));
-        dataInicio = dataBaseProjeto(atual);
-        totalDias = atual.totalDias || 120;
+        semanaFim = atual.semanaFimProjeto || 0;
       }
 
       const novoProj = {
         projId: 'proj_' + Date.now(),
-        titulo: titulo,
+        titulo,
         gerente: document.getElementById('novoProjGerente').value.trim(),
         empresa: document.getElementById('novoProjEmpresa').value.trim(),
         dataProjeto: dataHojeFormatada(),
-        dataInicio: dataInicio,
-        totalDias: totalDias,
+        diaSemanaInicio: 0,
+        regimePadrao: Number(document.getElementById('novoProjRegime').value) || 5,
+        mostrarMes: document.getElementById('novoProjMostrarMes').value === 'sim',
+        mostrarDiasGantt: true,
+        agruparPor: 'fase',
+        corPor: 'disciplina',
+        mesInicial: Number(document.getElementById('novoProjMesInicial').value) || 1,
+        totalMeses: Math.min(48, Math.max(1, Number(document.getElementById('novoProjTotalMeses').value) || 12)),
+        semanaFimProjeto: semanaFim,
+        disciplinas,
         atividades: tarefas
       };
 
       recalcularAtividadesProjeto(novoProj, false);
       db.projetos.push(novoProj);
       db.projIdAtivo = novoProj.projId;
+      filtroDisciplinaAtual = 'TODAS';
       salvarBancoLocal();
 
       fecharModalNovoProjeto();
@@ -1601,7 +2475,7 @@
     }
 
     /* =========================================================================
-     * EXPORTAÇÃO 1: EXCEL (.XLSX) COM CORES, MESCLAGENS, FASES E ABA EAP
+     * EXPORTAÇÃO EXCEL (.XLSX) — RESPEITA DISCIPLINAS, MÊS ON/OFF E DIAS ON/OFF
      * ========================================================================= */
     function nomeAbaSeguroExcel(titulo, usados) {
       let limpo = String(titulo || 'Cronograma')
@@ -1621,20 +2495,18 @@
     }
 
     function construirWorksheetVisualProjeto(p) {
+      garantirCamposProjeto(p);
       const ws = {};
       const merges = [];
+      const offsetIni = Number(p.diaSemanaInicio) || 0;
       const mesInicial = Number(p.mesInicial) || 1;
-      const totalMeses = Math.min(24, Math.max(3, Number(p.totalMeses) || 12));
+      const totalMeses = Math.min(48, Math.max(1, Number(p.totalMeses) || 12));
       const totalSemanas = totalMeses * 4;
-      const ativs = p.atividades;
+      const ativs = obterAtividadesFiltradasEOrdenadas(p);
+      const agruparDisciplina = p.agruparPor === 'disciplina';
 
-      let semanaFim = Number(p.semanaFimProjeto) || 0;
-      if (semanaFim <= 0 && ativs.length > 0) {
-        const maxFim = ativs.reduce((acc, a) => Math.max(acc, a.fimCalc), 1);
-        semanaFim = Math.min(totalSemanas, maxFim + 1);
-      }
-
-      const colOffset = 4;
+      const semanaFim = calcularColunaSemanaFimProjeto(p, totalSemanas);
+      const colOffset = 5;
 
       function setCell(r, c, v, s, t = 's') {
         const ref = XLSX.utils.encode_cell({ r, c });
@@ -1645,9 +2517,8 @@
         font: { name: 'Segoe UI', sz: 18, bold: true, color: { rgb: '005493' } },
         border: { bottom: { style: 'medium', color: { rgb: '005493' } } }
       });
-      setCell(1, 2, '', { border: { bottom: { style: 'medium', color: { rgb: '005493' } } } });
-      setCell(1, 3, '', { border: { bottom: { style: 'medium', color: { rgb: '005493' } } } });
-      merges.push({ s: { r: 1, c: 1 }, e: { r: 1, c: 3 } });
+      for (let c = 2; c <= 4; c++) setCell(1, c, '', { border: { bottom: { style: 'medium', color: { rgb: '005493' } } } });
+      merges.push({ s: { r: 1, c: 1 }, e: { r: 1, c: 4 } });
 
       const lblStyle = { font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: '555555' } }, border: { bottom: { style: 'thin', color: { rgb: 'E5E7EB' } } } };
       const valStyle = { font: { name: 'Segoe UI', sz: 9, color: { rgb: '222222' } }, border: { bottom: { style: 'thin', color: { rgb: 'E5E7EB' } } } };
@@ -1656,113 +2527,168 @@
       setCell(3, 2, '', lblStyle);
       merges.push({ s: { r: 3, c: 1 }, e: { r: 3, c: 2 } });
       setCell(3, 3, p.titulo || '', valStyle);
+      setCell(3, 4, '', valStyle);
+      merges.push({ s: { r: 3, c: 3 }, e: { r: 3, c: 4 } });
 
       setCell(4, 1, 'GERENTE DO PROJETO', lblStyle);
       setCell(4, 2, '', lblStyle);
       merges.push({ s: { r: 4, c: 1 }, e: { r: 4, c: 2 } });
       setCell(4, 3, p.gerente || '', valStyle);
+      setCell(4, 4, '', valStyle);
+      merges.push({ s: { r: 4, c: 3 }, e: { r: 4, c: 4 } });
 
-      setCell(3, 5, 'NOME DA EMPRESA', lblStyle);
-      merges.push({ s: { r: 3, c: 5 }, e: { r: 3, c: 8 } });
-      setCell(3, 9, p.empresa || '', valStyle);
-      merges.push({ s: { r: 3, c: 9 }, e: { r: 3, c: 16 } });
+      setCell(3, 6, 'EMPRESA', lblStyle);
+      merges.push({ s: { r: 3, c: 6 }, e: { r: 3, c: 9 } });
+      setCell(3, 10, p.empresa || '', valStyle);
+      merges.push({ s: { r: 3, c: 10 }, e: { r: 3, c: 18 } });
 
-      setCell(4, 5, 'DATA', lblStyle);
-      merges.push({ s: { r: 4, c: 5 }, e: { r: 4, c: 8 } });
-      setCell(4, 9, p.dataProjeto || '', valStyle);
-      merges.push({ s: { r: 4, c: 9 }, e: { r: 4, c: 16 } });
+      setCell(4, 6, 'DATA BASE', lblStyle);
+      merges.push({ s: { r: 4, c: 6 }, e: { r: 4, c: 9 } });
+      setCell(4, 10, p.dataProjeto || '', valStyle);
+      merges.push({ s: { r: 4, c: 10 }, e: { r: 4, c: 18 } });
 
       const darkHdr = {
         fill: { patternType: 'solid', fgColor: { rgb: '333333' } },
         font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: 'FFFFFF' } },
         alignment: { horizontal: 'center', vertical: 'center' }
       };
-
-      setCell(7, 1, 'FASE', darkHdr);
-      setCell(7, 2, '', darkHdr);
-      merges.push({ s: { r: 7, c: 1 }, e: { r: 7, c: 2 } });
-      setCell(7, 3, 'DETALHES', darkHdr);
-
       const semHdr = {
         fill: { patternType: 'solid', fgColor: { rgb: 'EEEEEE' } },
         font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: '333333' } },
         alignment: { horizontal: 'right', vertical: 'bottom' }
       };
-      for (let rr = 8; rr <= 9; rr++) {
-        for (let cc = 1; cc <= 3; cc++) {
-          setCell(rr, cc, (rr === 8 && cc === 1) ? 'SEMANA DO PROJETO:   ' : '', semHdr);
+      const wkStyle = {
+        fill: { patternType: 'solid', fgColor: { rgb: 'EEEEEE' } },
+        font: { name: 'Segoe UI', sz: 8, bold: true, color: { rgb: '333333' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: { bottom: { style: 'thin', color: { rgb: 'D1D5DB' } }, right: { style: 'thin', color: { rgb: 'E2E8F0' } } }
+      };
+
+      setCell(7, 1, agruparDisciplina ? 'DISCIPLINA' : 'FASE', darkHdr);
+      setCell(7, 2, '', darkHdr);
+      merges.push({ s: { r: 7, c: 1 }, e: { r: 7, c: 2 } });
+      setCell(7, 3, agruparDisciplina ? 'FASE' : 'DISCIPLINA', darkHdr);
+      setCell(7, 4, 'DETALHES DA ATIVIDADE', darkHdr);
+
+      let rowStart = 10;
+
+      if (p.mostrarMes) {
+        for (let rr = 8; rr <= 9; rr++) {
+          for (let cc = 1; cc <= 4; cc++) {
+            setCell(rr, cc, (rr === 8 && cc === 1) ? 'SEMANA DO PROJETO:   ' : '', semHdr);
+          }
         }
-      }
-      merges.push({ s: { r: 8, c: 1 }, e: { r: 9, c: 3 } });
+        merges.push({ s: { r: 8, c: 1 }, e: { r: 9, c: 4 } });
 
-      const trimestresPorMes = [];
-      for (let m = 0; m < totalMeses; m++) {
-        const mesIdx = (mesInicial - 1 + m) % 12;
-        const nomeMes = MESES_NOMES[mesIdx];
-        const trimestre = 'T' + (Math.floor(mesIdx / 3) + 1);
-        trimestresPorMes.push(trimestre);
+        const trimestresPorMes = [];
+        for (let m = 0; m < totalMeses; m++) {
+          const mesIdx = (mesInicial - 1 + m) % 12;
+          const nomeMes = MESES_NOMES[mesIdx];
+          const trimestre = 'T' + (Math.floor(mesIdx / 3) + 1);
+          trimestresPorMes.push(trimestre);
 
-        const cMes = colOffset + m * 4;
-        const bgMes = (m % 2 === 0) ? 'EEEEEE' : 'D9D9D9';
-        const mesStyle = {
-          fill: { patternType: 'solid', fgColor: { rgb: bgMes } },
-          font: { name: 'Segoe UI', sz: 8, bold: true, color: { rgb: '333333' } },
-          alignment: { horizontal: 'center', vertical: 'center' }
-        };
-        const wkStyle = {
-          fill: { patternType: 'solid', fgColor: { rgb: 'EEEEEE' } },
-          font: { name: 'Segoe UI', sz: 8, color: { rgb: '333333' } },
-          alignment: { horizontal: 'center', vertical: 'center' },
-          border: { bottom: { style: 'thin', color: { rgb: 'D1D5DB' } }, right: { style: 'thin', color: { rgb: 'E2E8F0' } } }
-        };
+          const cMes = colOffset + m * 4;
+          const bgMes = (m % 2 === 0) ? 'EEEEEE' : 'D9D9D9';
+          const mesStyle = {
+            fill: { patternType: 'solid', fgColor: { rgb: bgMes } },
+            font: { name: 'Segoe UI', sz: 8, bold: true, color: { rgb: '333333' } },
+            alignment: { horizontal: 'center', vertical: 'center' }
+          };
 
-        for (let w = 0; w < 4; w++) {
-          setCell(7, cMes + w, w === 0 ? trimestre : '', darkHdr);
-          setCell(8, cMes + w, w === 0 ? nomeMes : '', mesStyle);
-          setCell(9, cMes + w, w + 1, wkStyle);
+          for (let w = 0; w < 4; w++) {
+            setCell(7, cMes + w, w === 0 ? trimestre : '', darkHdr);
+            setCell(8, cMes + w, w === 0 ? nomeMes : '', mesStyle);
+            setCell(9, cMes + w, w + 1, wkStyle);
+          }
+          merges.push({ s: { r: 8, c: cMes }, e: { r: 8, c: cMes + 3 } });
         }
-        merges.push({ s: { r: 8, c: cMes }, e: { r: 8, c: cMes + 3 } });
-      }
 
-      let iniT = 0;
-      for (let m = 1; m <= totalMeses; m++) {
-        if (m === totalMeses || trimestresPorMes[m] !== trimestresPorMes[iniT]) {
-          setCell(7, colOffset + iniT * 4, trimestresPorMes[iniT], darkHdr);
-          merges.push({ s: { r: 7, c: colOffset + iniT * 4 }, e: { r: 7, c: colOffset + m * 4 - 1 } });
-          iniT = m;
+        let iniT = 0;
+        for (let m = 1; m <= totalMeses; m++) {
+          if (m === totalMeses || trimestresPorMes[m] !== trimestresPorMes[iniT]) {
+            setCell(7, colOffset + iniT * 4, trimestresPorMes[iniT], darkHdr);
+            merges.push({ s: { r: 7, c: colOffset + iniT * 4 }, e: { r: 7, c: colOffset + m * 4 - 1 } });
+            iniT = m;
+          }
         }
+        rowStart = 10;
+      } else {
+        for (let s = 0; s < totalSemanas; s++) {
+          setCell(7, colOffset + s, s === 0 ? 'SEMANAS DO PROJETO' : '', darkHdr);
+          setCell(8, colOffset + s, 'S' + (s + 1), wkStyle);
+        }
+        merges.push({ s: { r: 7, c: colOffset }, e: { r: 7, c: colOffset + totalSemanas - 1 } });
+        for (let cc = 1; cc <= 4; cc++) setCell(8, cc, cc === 1 ? 'SEMANA:   ' : '', semHdr);
+        merges.push({ s: { r: 8, c: 1 }, e: { r: 8, c: 4 } });
+        rowStart = 9;
       }
 
-      const rowStart = 10;
+      const chaveGrupo = a => agruparDisciplina ? (a.disciplinaId || 'SEM_DISC') : String(a.faseNum);
+
       ativs.forEach((a, idx) => {
         const r = rowStart + idx;
-        const cor = PALETA_FASES[((a.faseNum - 1) % 5) + 1];
-        const ehFimFase = (idx === ativs.length - 1) || (ativs[idx + 1].faseNum !== a.faseNum);
-        const bottomBorder = ehFimFase
-          ? { style: 'medium', color: { rgb: cor.hexFase } }
+        const corFase = obterCorFase(a.faseNum);
+        const disc = obterDisciplinaPorId(p, a.disciplinaId);
+        const corVisual = obterCorVisualAtividade(p, a);
+        const hexAgrup = agruparDisciplina
+          ? (disc ? limparHex6(disc.cor, '64748B') : '64748B')
+          : corFase.hexFase;
+
+        const ehFimGrupo = (idx === ativs.length - 1) || (chaveGrupo(ativs[idx + 1]) !== chaveGrupo(a));
+        const bottomBorder = ehFimGrupo
+          ? { style: 'medium', color: { rgb: hexAgrup } }
           : { style: 'thin', color: { rgb: 'ECECEC' } };
 
-        setCell(r, 1, a.faseNum, {
-          fill: { patternType: 'solid', fgColor: { rgb: cor.hexFase } },
-          font: { name: 'Segoe UI', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-          alignment: { horizontal: 'center', vertical: 'center' },
-          border: { bottom: bottomBorder }
-        });
+        if (agruparDisciplina) {
+          setCell(r, 1, disc ? disc.nome.substring(0, 3).toUpperCase() : '—', {
+            fill: { patternType: 'solid', fgColor: { rgb: hexAgrup } },
+            font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: 'FFFFFF' } },
+            alignment: { horizontal: 'center', vertical: 'center' },
+            border: { bottom: bottomBorder }
+          });
+          setCell(r, 2, disc ? disc.nome : 'Sem Disciplina', {
+            fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
+            font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: hexAgrup } },
+            alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
+            border: { bottom: bottomBorder }
+          });
+          setCell(r, 3, `F${a.faseNum} - ${a.faseNome}`, {
+            fill: { patternType: 'solid', fgColor: { rgb: 'FAFAFA' } },
+            font: { name: 'Segoe UI', sz: 8.5, bold: true, color: { rgb: corFase.hexFase } },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border: { bottom: bottomBorder }
+          });
+        } else {
+          setCell(r, 1, a.faseNum, {
+            fill: { patternType: 'solid', fgColor: { rgb: corFase.hexFase } },
+            font: { name: 'Segoe UI', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+            alignment: { horizontal: 'center', vertical: 'center' },
+            border: { bottom: bottomBorder }
+          });
+          setCell(r, 2, a.faseNome, {
+            fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
+            font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: corFase.hexFase } },
+            alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
+            border: { bottom: bottomBorder }
+          });
+          setCell(r, 3, disc ? disc.nome : '—', {
+            fill: { patternType: 'solid', fgColor: { rgb: disc ? limparHex6(disc.cor, 'FAFAFA') : 'FAFAFA' } },
+            font: { name: 'Segoe UI', sz: 8.5, bold: true, color: { rgb: disc ? 'FFFFFF' : '94A3B8' } },
+            alignment: { horizontal: 'center', vertical: 'center' },
+            border: { bottom: bottomBorder }
+          });
+        }
 
-        setCell(r, 2, a.faseNome, {
+        const durInfo = p.mostrarDiasGantt ? (a.duracao === 0 ? ' (Marco ◆)' : ` (${a.duracao}d)`) : '';
+        const predInfo = a.predecessorasStr ? ` [🔗#${a.predecessorasStr}]` : '';
+        setCell(r, 4, `[#${a.id}] ${a.nome}${durInfo}${predInfo}`, {
           fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
-          font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: cor.hexFase } },
+          font: { name: 'Segoe UI', sz: 9, color: { rgb: '1E293B' } },
           alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
           border: { bottom: bottomBorder }
         });
 
-        const predInfo = a.predecessorasStr ? ` (Pred: #${a.predecessorasStr})` : '';
-        setCell(r, 3, `[#${a.id}] ${a.nome}${predInfo}`, {
-          fill: { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } },
-          font: { name: 'Segoe UI', sz: 9, color: { rgb: cor.hexFase } },
-          alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
-          border: { bottom: bottomBorder }
-        });
+        const regimeEf = obterRegimeEfetivoAtividade(p, a);
 
         for (let s = 1; s <= totalSemanas; s++) {
           const c = colOffset + s - 1;
@@ -1775,12 +2701,24 @@
             continue;
           }
 
-          const ehMarco = a.duracao === 0 && s === a.inicioCalc;
-          const pintado = a.duracao > 0 && s >= a.inicioCalc && s <= a.fimCalc;
+          const wkFirstDay = (s - 1) * 7 + 1;
+          const wkLastDay = s * 7;
+          let temTrab = false;
+          for (let d = wkFirstDay; d <= wkLastDay; d++) {
+            if (d >= a.inicioCalc && d <= a.fimCalc && ehDiaTrabalhado(d, regimeEf, offsetIni)) {
+              temTrab = true; break;
+            }
+          }
 
-          setCell(r, c, ehMarco ? '◆' : '', {
-            fill: { patternType: 'solid', fgColor: { rgb: pintado ? cor.hexBarra : 'FFFFFF' } },
-            font: { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: ehMarco ? cor.hexFase : 'FFFFFF' } },
+          const ehMarco = a.duracao === 0 && s === a.semIniCalc;
+          const pintado = a.duracao > 0 && temTrab;
+          let textoCel = '';
+          if (ehMarco) textoCel = '◆';
+          else if (pintado && p.mostrarDiasGantt && s === a.semIniCalc) textoCel = `${a.duracao}d`;
+
+          setCell(r, c, textoCel, {
+            fill: { patternType: 'solid', fgColor: { rgb: pintado ? corVisual.hexBarra : 'FFFFFF' } },
+            font: { name: 'Segoe UI', sz: 8, bold: true, color: { rgb: ehMarco ? corVisual.hexBarra : 'FFFFFF' } },
             alignment: { horizontal: 'center', vertical: 'center' },
             border: {
               top: { style: 'thin', color: { rgb: 'ECECEC' } },
@@ -1792,14 +2730,14 @@
         }
       });
 
-      let iniF = 0;
+      let iniG = 0;
       for (let i = 1; i <= ativs.length; i++) {
-        if (i === ativs.length || ativs[i].faseNum !== ativs[iniF].faseNum) {
-          if (i - iniF > 1) {
-            merges.push({ s: { r: rowStart + iniF, c: 1 }, e: { r: rowStart + i - 1, c: 1 } });
-            merges.push({ s: { r: rowStart + iniF, c: 2 }, e: { r: rowStart + i - 1, c: 2 } });
+        if (i === ativs.length || chaveGrupo(ativs[i]) !== chaveGrupo(ativs[iniG])) {
+          if (i - iniG > 1) {
+            merges.push({ s: { r: rowStart + iniG, c: 1 }, e: { r: rowStart + i - 1, c: 1 } });
+            merges.push({ s: { r: rowStart + iniG, c: 2 }, e: { r: rowStart + i - 1, c: 2 } });
           }
-          iniF = i;
+          iniG = i;
         }
       }
 
@@ -1813,9 +2751,9 @@
       ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxRow, c: maxCol } });
       ws['!merges'] = merges;
 
-      const cols = [{ wpx: 18 }, { wpx: 45 }, { wpx: 200 }, { wpx: 320 }];
+      const cols = [{ wpx: 16 }, { wpx: 45 }, { wpx: 170 }, { wpx: 115 }, { wpx: 335 }];
       for (let s = 1; s <= totalSemanas; s++) {
-        cols.push({ wpx: s === semanaFim ? 34 : 26 });
+        cols.push({ wpx: s === semanaFim ? 34 : 28 });
       }
       ws['!cols'] = cols;
 
@@ -1823,7 +2761,7 @@
       rows[1] = { hpx: 28 };
       rows[7] = { hpx: 24 };
       rows[8] = { hpx: 22 };
-      rows[9] = { hpx: 22 };
+      if (p.mostrarMes) rows[9] = { hpx: 22 };
       for (let i = 0; i < ativs.length; i++) rows[rowStart + i] = { hpx: 25 };
       ws['!rows'] = rows;
       ws['!views'] = [{ showGridLines: false }];
@@ -1832,14 +2770,30 @@
     }
 
     function construirWorksheetDadosEAP(p) {
-      const headers = ['ID', 'Nº Fase', 'Nome da Fase', 'Atividade / Entrega', 'Predecessoras', 'Deslocamento (Dias)', 'Início', 'Término', 'Duração (Dias)'];
+      const headers = [
+        'ID', 'Nº Fase', 'Nome da Fase', 'Disciplina', 'Atividade / Entrega',
+        'Predecessoras', 'Deslocamento (Dias)', 'Calendário (Dias/Sem)',
+        'Duração Trabalhada (Dias)', 'Dia Corrido Início', 'Dia Corrido Término',
+        'Semana Início (Gantt)', 'Semana Término (Gantt)'
+      ];
       const dados = [headers];
       p.atividades.forEach(a => {
-        dados.push([Number(a.id), a.faseNum, a.faseNome, a.nome, a.predecessorasStr || '-', a.deslocamentoDias, a.inicioDataCalc, a.fimDataCalc, a.duracaoDias]);
+        const disc = obterDisciplinaPorId(p, a.disciplinaId);
+        const reg = obterRegimeEfetivoAtividade(p, a);
+        const regNome = reg === 5 ? 'Seg-Sex (5d)' : (reg === 6 ? 'Seg-Sab (6d)' : 'Corridos (7d)');
+        dados.push([
+          Number(a.id), a.faseNum, a.faseNome, disc ? disc.nome : 'Sem Disciplina', a.nome,
+          a.predecessorasStr || '-', a.deslocamento, regNome,
+          a.duracao, a.inicioCalc, a.fimCalc, a.semIniCalc, a.semFimCalc
+        ]);
       });
 
       const ws = XLSX.utils.aoa_to_sheet(dados);
-      ws['!cols'] = [{ wpx: 45 }, { wpx: 65 }, { wpx: 210 }, { wpx: 310 }, { wpx: 110 }, { wpx: 120 }, { wpx: 95 }, { wpx: 95 }, { wpx: 95 }];
+      ws['!cols'] = [
+        { wpx: 45 }, { wpx: 60 }, { wpx: 170 }, { wpx: 130 }, { wpx: 290 },
+        { wpx: 105 }, { wpx: 120 }, { wpx: 125 },
+        { wpx: 145 }, { wpx: 120 }, { wpx: 125 }, { wpx: 135 }, { wpx: 135 }
+      ];
 
       for (let c = 0; c < headers.length; c++) {
         const ref = XLSX.utils.encode_cell({ r: 0, c });
@@ -1858,10 +2812,10 @@
       const p = obterProjetoAtivo();
       if (!p) return;
       if (typeof XLSX === 'undefined') {
-        alert('Biblioteca Excel ainda carregando ou sem conexão com CDN.');
+        alert('Biblioteca Excel indisponível. Verifique a conexão com a internet.');
         return;
       }
-      mostrarStatus('Gerando planilha Excel estilizada...', 'work');
+      mostrarStatus('Gerando planilha Excel...', 'work');
 
       setTimeout(() => {
         try {
@@ -1871,15 +2825,14 @@
           if (todosOsProjetos) {
             db.projetos.forEach(proj => {
               const ws = construirWorksheetVisualProjeto(proj);
-              const nomeAba = nomeAbaSeguroExcel(proj.titulo, nomesUsados);
-              XLSX.utils.book_append_sheet(wb, ws, nomeAba);
+              XLSX.utils.book_append_sheet(wb, ws, nomeAbaSeguroExcel(proj.titulo, nomesUsados));
             });
             XLSX.writeFile(wb, 'Portfolio_Cronogramas_Completo.xlsx');
           } else {
             const wsVisual = construirWorksheetVisualProjeto(p);
             const wsDados = construirWorksheetDadosEAP(p);
             XLSX.utils.book_append_sheet(wb, wsVisual, nomeAbaSeguroExcel(p.titulo, nomesUsados));
-            XLSX.utils.book_append_sheet(wb, wsDados, nomeAbaSeguroExcel('Dados_EAP', nomesUsados));
+            XLSX.utils.book_append_sheet(wb, wsDados, nomeAbaSeguroExcel('Dados_EAP_Dias', nomesUsados));
             const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
             XLSX.writeFile(wb, `Cronograma_${slug}.xlsx`);
           }
@@ -1892,12 +2845,10 @@
     }
 
     /* =========================================================================
-     * EXPORTAÇÃO 2: PDF PAISAGEM DIRETO, IMPRESSÃO VETORIAL E IMAGEM PNG
+     * EXPORTAÇÕES PDF, IMPRESSÃO, PNG, CSV E JSON BACKUP
      * ========================================================================= */
     async function capturarCanvasCronograma() {
-      if (typeof html2canvas === 'undefined') {
-        throw new Error('Biblioteca gráfica html2canvas indisponível.');
-      }
+      if (typeof html2canvas === 'undefined') throw new Error('Biblioteca html2canvas indisponível.');
       desenharSetasMSProject();
       const alvo = document.getElementById('areaCronograma');
       return await html2canvas(alvo, {
@@ -1913,11 +2864,8 @@
     async function exportarPDFDireto() {
       const p = obterProjetoAtivo();
       if (!p) return;
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        imprimirVetorial();
-        return;
-      }
-      mostrarStatus('Renderizando PDF em alta definição...', 'work');
+      if (!window.jspdf || !window.jspdf.jsPDF) { imprimirVetorial(); return; }
+      mostrarStatus('Gerando PDF em alta definição...', 'work');
       try {
         const canvas = await capturarCanvasCronograma();
         const imgData = canvas.toDataURL('image/png');
@@ -1931,15 +2879,13 @@
         const renderW = canvas.width * ratio;
         const renderH = canvas.height * ratio;
         const offsetX = 6 + (pageW - renderW) / 2;
-        const offsetY = 6;
 
-        pdf.addImage(imgData, 'PNG', offsetX, offsetY, renderW, renderH, undefined, 'FAST');
-
+        pdf.addImage(imgData, 'PNG', offsetX, 6, renderW, renderH, undefined, 'FAST');
         const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
         pdf.save(`Cronograma_${slug}.pdf`);
-        mostrarStatus('PDF baixado com sucesso!');
+        mostrarStatus('PDF baixado!');
       } catch (err) {
-        alert('Falha na geração automática de PDF (' + err.message + '). Abrindo impressão nativa.');
+        alert('Abrindo impressão nativa (' + err.message + ').');
         imprimirVetorial();
       }
     }
@@ -1953,72 +2899,74 @@
     async function exportarPNG() {
       const p = obterProjetoAtivo();
       if (!p) return;
-      mostrarStatus('Gerando imagem PNG em alta resolução...', 'work');
+      mostrarStatus('Gerando imagem PNG...', 'work');
       try {
         const canvas = await capturarCanvasCronograma();
         const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
-
         const link = document.createElement('a');
         link.download = `Cronograma_${slug}.png`;
         link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        mostrarStatus('Imagem PNG baixada!');
+        mostrarStatus('PNG baixado!');
       } catch (err) {
-        alert('Erro ao gerar imagem PNG: ' + err.message);
+        alert('Erro ao gerar PNG: ' + err.message);
       }
     }
 
-    /* =========================================================================
-     * EXPORTAÇÃO 3: CSV (UTF-8 BOM) E BACKUP PORTÁVEL (.JSON)
-     * ========================================================================= */
     function exportarCSV() {
       const p = obterProjetoAtivo();
       if (!p) return;
       const sep = ';';
-      const cab = ['ID', 'Numero_Fase', 'Nome_Fase', 'Atividade', 'Predecessoras', 'Deslocamento_Semanas', 'Semana_Inicio', 'Semana_Fim', 'Duracao_Semanas'];
+      const cab = [
+        'ID', 'Numero_Fase', 'Nome_Fase', 'Disciplina', 'Atividade',
+        'Predecessoras', 'Deslocamento_Dias', 'Regime_Dias_Sem',
+        'Duracao_Trabalhada_Dias', 'Dia_Corrido_Inicio', 'Dia_Corrido_Fim',
+        'Semana_Inicio_Gantt', 'Semana_Fim_Gantt'
+      ];
       const linhas = [cab.join(sep)];
 
       p.atividades.forEach(a => {
-        const campos = [
+        const disc = obterDisciplinaPorId(p, a.disciplinaId);
+        const reg = obterRegimeEfetivoAtividade(p, a);
+        linhas.push([
           a.id,
           a.faseNum,
           `"${String(a.faseNome).replace(/"/g, '""')}"`,
+          `"${String(disc ? disc.nome : 'Sem Disciplina').replace(/"/g, '""')}"`,
           `"${String(a.nome).replace(/"/g, '""')}"`,
           `"${String(a.predecessorasStr || '').replace(/"/g, '""')}"`,
           a.deslocamento,
+          reg,
+          a.duracao,
           a.inicioCalc,
           a.fimCalc,
-          a.duracao
-        ];
-        linhas.push(campos.join(sep));
+          a.semIniCalc,
+          a.semFimCalc
+        ].join(sep));
       });
 
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const slug = p.titulo.replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_') || 'Projeto';
-
       const a = document.createElement('a');
       a.href = url;
-      a.download = `EAP_${slug}.csv`;
+      a.download = `EAP_Dias_${slug}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      mostrarStatus('Arquivo CSV baixado!');
+      mostrarStatus('CSV baixado!');
     }
 
     function exportarJSON() {
       if (!obterProjetoAtivo()) return;
-      const conteudo = JSON.stringify(db, null, 2);
-      const blob = new Blob([conteudo], { type: 'application/json;charset=utf-8;' });
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Cronograma_Pro_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `Cronograma_Pro_v4_Backup_${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2034,31 +2982,32 @@
     function importarJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
           const lido = JSON.parse(e.target.result);
           if (!lido || !Array.isArray(lido.projetos) || lido.projetos.length === 0) {
-            throw new Error('Formato de arquivo inválido ou sem projetos.');
+            throw new Error('Arquivo JSON inválido ou sem projetos.');
           }
           db = lido;
-          db.projetos.forEach(p => recalcularAtividadesProjeto(p, false));
+          db.projetos.forEach(p => {
+            garantirCamposProjeto(p);
+            recalcularAtividadesProjeto(p, false);
+          });
           db.projIdAtivo = db.projetos[0].projId;
+          filtroDisciplinaAtual = 'TODAS';
           salvarBancoLocal();
           limparFormulario();
           atualizarInterfaceCompleta();
           mostrarStatus('Backup carregado com sucesso!');
         } catch (err) {
-          alert('Erro ao importar arquivo JSON: ' + err.message);
+          alert('Erro ao importar JSON: ' + err.message);
         }
       };
       reader.readAsText(file);
-    };
+    }
 
-    /* =========================================================================
-     * INICIALIZAÇÃO
-     * ========================================================================= */
+    /* INICIALIZAÇÃO */
     inicializarBancoLocal();
     atualizarInterfaceCompleta();
   </script>
